@@ -428,9 +428,9 @@
         <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
       </div>
 
-      <!-- Alles zurücksetzen -->
+      <!-- Auf 0 zurücksetzen (Coins, XP & Verlauf) -->
       <button type="button" id="btn-settings-reset" class="w-full py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 text-xs font-extrabold">
-        ⚠️ Alles zurücksetzen
+        🔄 Auf 0 zurücksetzen (Coins, XP &amp; Verlauf)
       </button>
     </div>
   </div>
@@ -482,7 +482,6 @@
       var ROOM_STORAGE_KEY = 'jabine_room_code_v1';
       var STORAGE_KEY = 'jabine_lux_v1';
       var XP_PER_LEVEL = 120;
-      var ACHIEVEMENT_BONUS_JC = 15;
       var ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
 
       var coinUid = 0;
@@ -678,29 +677,29 @@
       // 23 ERFOLGE
       // =========================================================
       var ACHIEVEMENTS_DEF = [
-        { id: 'a1', title: 'Erster Schritt', desc: '1 Aufgabe erledigen', goal: 1, type: 'player', icon: '🌱', val: function (s, p) { return p.tasksDone; } },
-        { id: 'a2', title: 'Alltags-Starter', desc: '5 Aufgaben erledigen', goal: 5, type: 'player', icon: '⚡', val: function (s, p) { return p.tasksDone; } },
-        { id: 'a3', title: 'Dranbleiber', desc: '15 Aufgaben erledigen', goal: 15, type: 'player', icon: '🔥', val: function (s, p) { return p.tasksDone; } },
-        { id: 'a4', title: 'Haushalts-Maschine', desc: '30 Aufgaben erledigen', goal: 30, type: 'player', icon: '🤖', val: function (s, p) { return p.tasksDone; } },
-        { id: 'a5', title: 'Jabine-Legende', desc: '60 Aufgaben erledigen', goal: 60, type: 'player', icon: '👑', val: function (s, p) { return p.tasksDone; } },
-        { id: 'a6', title: 'Wochen-Sprint', desc: '5 Aufgaben in einer Woche', goal: 5, type: 'player', icon: '🏃', val: function (s, p) { return p.tasksDoneThisWeek || 0; } },
-        { id: 'a7', title: 'Bad-Glanz', desc: '3x Bad erledigt', goal: 3, type: 'player', icon: '🚿', val: function (s, p) { return (p.catDone && p.catDone.bad) || 0; } },
-        { id: 'a8', title: 'Küchen-Chef', desc: '3x Küche erledigt', goal: 3, type: 'player', icon: '🍳', val: function (s, p) { return (p.catDone && p.catDone.kueche) || 0; } },
-        { id: 'a9', title: 'Wohnungs-Profi', desc: '3x Wohnzimmer erledigt', goal: 3, type: 'player', icon: '🛋️', val: function (s, p) { return (p.catDone && p.catDone.wohnzimmer) || 0; } },
-        { id: 'a10', title: 'Schlaf- & Wäsche-Profi', desc: '3x Schlafzimmer erledigt', goal: 3, type: 'player', icon: '🛏️', val: function (s, p) { return (p.catDone && p.catDone.schlafzimmer) || 0; } },
-        { id: 'a11', title: 'Orga-Talent', desc: '3x Haushalt & Orga', goal: 3, type: 'player', icon: '🛒', val: function (s, p) { return (p.catDone && p.catDone.orga) || 0; } },
-        { id: 'a12', title: 'Herzmensch', desc: '3x Gemeinsam erledigt', goal: 3, type: 'player', icon: '💝', val: function (s, p) { return (p.catDone && p.catDone.gemeinsam) || 0; } },
-        { id: 'a13', title: 'Prioritäten-Profi', desc: '3 angepinnte Aufgaben erledigt', goal: 3, type: 'player', icon: '📌', val: function (s, p) { return p.pinnedDone || 0; } },
-        { id: 'a14', title: 'Retter in der Not', desc: '1 überfällige Aufgabe gerettet', goal: 1, type: 'player', icon: '🦸', val: function (s, p) { return p.overdueRescued || 0; } },
-        { id: 'a15', title: 'Kreativ-Kopf', desc: '1 eigene Aufgabe erstellt', goal: 1, type: 'player', icon: '✍️', val: function (s, p) { return p.tasksCreated || 0; } },
-        { id: 'a16', title: 'Sparfuchs', desc: '100 JC insgesamt verdient', goal: 100, type: 'player', icon: '💰', val: function (s, p) { return p.totalEarnedJc || 0; } },
-        { id: 'a17', title: 'Jabbel-Sammler', desc: '500 JC insgesamt verdient', goal: 500, type: 'player', icon: '💎', val: function (s, p) { return p.totalEarnedJc || 0; } },
-        { id: 'a18', title: 'Gönn dir!', desc: '1 Gutschein im Shop gekauft', goal: 1, type: 'player', icon: '🎁', val: function (s, p) { return p.rewardsRedeemed || 0; } },
-        { id: 'a19', title: 'Luxus-Liebhaber', desc: '1 großen Gutschein (400+ JC)', goal: 1, type: 'player', icon: '🌟', val: function (s, p) { return p.bigRewardRedeemed || 0; } },
-        { id: 'a20', title: 'Teamwork', desc: '10 Aufgaben zusammen', goal: 10, type: 'team', icon: '🤝', val: function (s) { return s.players.jan.tasksDone + s.players.sabine.tasksDone; } },
-        { id: 'a21', title: 'Alphabet-Start', desc: '1 ABC-Date erledigt', goal: 1, type: 'team', icon: '🔤', val: function (s) { return s.abcDates.doneLetters.length; } },
-        { id: 'a22', title: 'Date-Entdecker', desc: '5 ABC-Dates erledigt', goal: 5, type: 'team', icon: '🧭', val: function (s) { return s.abcDates.doneLetters.length; } },
-        { id: 'a23', title: 'Alphabet-Meister', desc: '13 ABC-Dates (Halbzeit!)', goal: 13, type: 'team', icon: '🏆', val: function (s) { return s.abcDates.doneLetters.length; } }
+        { id: 'a1', title: 'Erster Schritt', desc: '1 Aufgabe erledigen', goal: 1, jc: 5, type: 'player', icon: '🌱', val: function (s, p) { return p.tasksDone; } },
+        { id: 'a2', title: 'Alltags-Starter', desc: '5 Aufgaben erledigen', goal: 5, jc: 5, type: 'player', icon: '⚡', val: function (s, p) { return p.tasksDone; } },
+        { id: 'a3', title: 'Dranbleiber', desc: '15 Aufgaben erledigen', goal: 15, jc: 10, type: 'player', icon: '🔥', val: function (s, p) { return p.tasksDone; } },
+        { id: 'a4', title: 'Haushalts-Maschine', desc: '30 Aufgaben erledigen', goal: 30, jc: 15, type: 'player', icon: '🤖', val: function (s, p) { return p.tasksDone; } },
+        { id: 'a5', title: 'Jabine-Legende', desc: '60 Aufgaben erledigen', goal: 60, jc: 25, type: 'player', icon: '👑', val: function (s, p) { return p.tasksDone; } },
+        { id: 'a6', title: 'Wochen-Sprint', desc: '5 Aufgaben in einer Woche', goal: 5, jc: 8, type: 'player', icon: '🏃', val: function (s, p) { return p.tasksDoneThisWeek || 0; } },
+        { id: 'a7', title: 'Bad-Glanz', desc: '3x Bad erledigt', goal: 3, jc: 8, type: 'player', icon: '🚿', val: function (s, p) { return (p.catDone && p.catDone.bad) || 0; } },
+        { id: 'a8', title: 'Küchen-Chef', desc: '3x Küche erledigt', goal: 3, jc: 8, type: 'player', icon: '🍳', val: function (s, p) { return (p.catDone && p.catDone.kueche) || 0; } },
+        { id: 'a9', title: 'Wohnungs-Profi', desc: '3x Wohnzimmer erledigt', goal: 3, jc: 8, type: 'player', icon: '🛋️', val: function (s, p) { return (p.catDone && p.catDone.wohnzimmer) || 0; } },
+        { id: 'a10', title: 'Schlaf- & Wäsche-Profi', desc: '3x Schlafzimmer erledigt', goal: 3, jc: 8, type: 'player', icon: '🛏️', val: function (s, p) { return (p.catDone && p.catDone.schlafzimmer) || 0; } },
+        { id: 'a11', title: 'Orga-Talent', desc: '3x Haushalt & Orga', goal: 3, jc: 8, type: 'player', icon: '🛒', val: function (s, p) { return (p.catDone && p.catDone.orga) || 0; } },
+        { id: 'a12', title: 'Herzmensch', desc: '3x Gemeinsam erledigt', goal: 3, jc: 8, type: 'player', icon: '💝', val: function (s, p) { return (p.catDone && p.catDone.gemeinsam) || 0; } },
+        { id: 'a13', title: 'Prioritäten-Profi', desc: '3 angepinnte Aufgaben erledigt', goal: 3, jc: 8, type: 'player', icon: '📌', val: function (s, p) { return p.pinnedDone || 0; } },
+        { id: 'a14', title: 'Retter in der Not', desc: '1 überfällige Aufgabe gerettet', goal: 1, jc: 5, type: 'player', icon: '🦸', val: function (s, p) { return p.overdueRescued || 0; } },
+        { id: 'a15', title: 'Kreativ-Kopf', desc: '1 eigene Aufgabe erstellt', goal: 1, jc: 5, type: 'player', icon: '✍️', val: function (s, p) { return p.tasksCreated || 0; } },
+        { id: 'a16', title: 'Sparfuchs', desc: '100 JC insgesamt verdient', goal: 100, jc: 10, type: 'player', icon: '💰', val: function (s, p) { return p.totalEarnedJc || 0; } },
+        { id: 'a17', title: 'Jabbel-Sammler', desc: '500 JC insgesamt verdient', goal: 500, jc: 20, type: 'player', icon: '💎', val: function (s, p) { return p.totalEarnedJc || 0; } },
+        { id: 'a18', title: 'Gönn dir!', desc: '1 Gutschein im Shop gekauft', goal: 1, jc: 5, type: 'player', icon: '🎁', val: function (s, p) { return p.rewardsRedeemed || 0; } },
+        { id: 'a19', title: 'Luxus-Liebhaber', desc: '1 großen Gutschein (400+ JC)', goal: 1, jc: 15, type: 'player', icon: '🌟', val: function (s, p) { return p.bigRewardRedeemed || 0; } },
+        { id: 'a20', title: 'Teamwork', desc: '10 Aufgaben zusammen', goal: 10, jc: 10, type: 'team', icon: '🤝', val: function (s) { return s.players.jan.tasksDone + s.players.sabine.tasksDone; } },
+        { id: 'a21', title: 'Alphabet-Start', desc: '1 ABC-Date erledigt', goal: 1, jc: 5, type: 'team', icon: '🔤', val: function (s) { return s.abcDates.doneLetters.length; } },
+        { id: 'a22', title: 'Date-Entdecker', desc: '5 ABC-Dates erledigt', goal: 5, jc: 10, type: 'team', icon: '🧭', val: function (s) { return s.abcDates.doneLetters.length; } },
+        { id: 'a23', title: 'Alphabet-Meister', desc: '13 ABC-Dates (Halbzeit!)', goal: 13, jc: 20, type: 'team', icon: '🏆', val: function (s) { return s.abcDates.doneLetters.length; } }
       ];
 
       // =========================================================
@@ -799,8 +798,8 @@
             confetti: true
           },
           players: {
-            jan: { id: 'jan', name: 'Jan', xp: 50, jabbelCredits: 35, totalEarnedJc: 35, totalSpentJc: 0, tasksDone: 0, tasksDoneThisWeek: 0, pinnedDone: 0, overdueRescued: 0, rewardsRedeemed: 0, bigRewardRedeemed: 0, tasksCreated: 0, catDone: {} },
-            sabine: { id: 'sabine', name: 'Sabine', xp: 65, jabbelCredits: 45, totalEarnedJc: 45, totalSpentJc: 0, tasksDone: 0, tasksDoneThisWeek: 0, pinnedDone: 0, overdueRescued: 0, rewardsRedeemed: 0, bigRewardRedeemed: 0, tasksCreated: 0, catDone: {} }
+            jan: { id: 'jan', name: 'Jan', xp: 0, jabbelCredits: 0, totalEarnedJc: 0, totalSpentJc: 0, tasksDone: 0, tasksDoneThisWeek: 0, pinnedDone: 0, overdueRescued: 0, rewardsRedeemed: 0, bigRewardRedeemed: 0, tasksCreated: 0, catDone: {} },
+            sabine: { id: 'sabine', name: 'Sabine', xp: 0, jabbelCredits: 0, totalEarnedJc: 0, totalSpentJc: 0, tasksDone: 0, tasksDoneThisWeek: 0, pinnedDone: 0, overdueRescued: 0, rewardsRedeemed: 0, bigRewardRedeemed: 0, tasksCreated: 0, catDone: {} }
           },
           tasks: createDefaultTasks(),
           rewards: createDefaultRewards(),
@@ -1220,12 +1219,13 @@
           var key = ach.type === 'team' ? 'team_' + ach.id : p.id + '_' + ach.id;
           if (state.unlockedAchievements.indexOf(key) !== -1) return;
           if (ach.val(state, p) >= ach.goal) {
+            var bonus = ach.jc || 5;
             state.unlockedAchievements.push(key);
-            p.jabbelCredits += ACHIEVEMENT_BONUS_JC;
-            p.totalEarnedJc = (p.totalEarnedJc || 0) + ACHIEVEMENT_BONUS_JC;
-            addTransaction(p.id, ACHIEVEMENT_BONUS_JC, 'Erfolg: ' + ach.title, 'Erfolg-Bonus', ach.icon);
+            p.jabbelCredits += bonus;
+            p.totalEarnedJc = (p.totalEarnedJc || 0) + bonus;
+            addTransaction(p.id, bonus, 'Erfolg: ' + ach.title, 'Erfolg-Bonus', ach.icon);
             any = true;
-            showToast('🏆 Erfolg: ' + ach.title + ' (+' + ACHIEVEMENT_BONUS_JC + ' JC)', 'gold');
+            showToast('🏆 Erfolg: ' + ach.title + ' (+' + bonus + ' JC)', 'gold');
           }
         });
         if (any) launchConfetti();
@@ -1583,7 +1583,7 @@
             '<div class="flex items-start gap-2.5">' +
               '<div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 ' + (unlocked ? 'bg-amber-100 dark:bg-amber-950/70' : 'bg-stone-200/80 dark:bg-slate-800 grayscale') + '">' + ach.icon + '</div>' +
               '<div class="flex-1 min-w-0">' +
-                '<div class="flex justify-between gap-2"><h4 class="text-xs font-black text-slate-800 dark:text-white truncate">' + escapeHtml(ach.title) + '</h4><span class="text-[10px] font-bold text-amber-700 dark:text-amber-300">+' + ACHIEVEMENT_BONUS_JC + ' JC · ' + pct + '%</span></div>' +
+                '<div class="flex justify-between gap-2"><h4 class="text-xs font-black text-slate-800 dark:text-white truncate">' + escapeHtml(ach.title) + '</h4><span class="text-[10px] font-bold text-amber-700 dark:text-amber-300">+' + (ach.jc || 5) + ' JC · ' + pct + '%</span></div>' +
                 '<p class="text-[11px] text-slate-500 dark:text-slate-400">' + escapeHtml(ach.desc) + (ach.type === 'team' ? ' (Team)' : '') + '</p>' +
                 '<div class="h-1.5 w-full bg-white dark:bg-slate-800 rounded-full overflow-hidden mt-1.5"><div class="h-full ' + (unlocked ? 'bg-amber-500' : 'bg-slate-400') + ' rounded-full bar-fill" style="width:' + pct + '%"></div></div>' +
               '</div>' +
@@ -1835,12 +1835,17 @@
         document.getElementById('btn-confirm-reset').addEventListener('click', function () {
           var dark = state.settings.darkMode;
           var room = state.roomCode;
+          var nameJan = state.players.jan.name || 'Jan';
+          var nameSab = state.players.sabine.name || 'Sabine';
           state = createDefaultState(room);
           state.settings.darkMode = dark;
+          state.players.jan.name = nameJan;
+          state.players.sabine.name = nameSab;
+          syncStatus.lastRemoteUpdatedAt = null;
           saveState();
           closeModal('modal-reset');
           render();
-          showToast('Alle Daten zurückgesetzt.', 'sage');
+          showToast('Haushalt auf 0 Coins, 0 XP & leeren Verlauf zurückgesetzt!', 'sage');
         });
 
         document.getElementById('wallet-filters').addEventListener('click', function (e) {
