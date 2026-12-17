@@ -119,7 +119,7 @@
   <!-- Kompakter Sticky Header (OHNE Level & XP-Balken) -->
   <header class="sticky top-0 z-40 glass-bar border-b border-stone-200/80 dark:border-slate-800">
     <div class="max-w-lg mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
-      <!-- Links: Jabine + KW-Datumsbereich + Live-Sync-Punkt -->
+      <!-- Links: Jabine + KW-Datumsbereich -->
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-coral-500 to-rose-500 flex items-center justify-center text-white shadow-sm shrink-0">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -129,12 +129,8 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5">
             <span class="text-sm font-black tracking-tight text-slate-800 dark:text-white leading-none">Jabine</span>
-            <span id="header-sync-dot" title="Cloud Sync Status" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[9px] font-bold bg-stone-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">
-              <span id="header-sync-indicator" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-              <span id="header-sync-text">Sync</span>
-            </span>
           </div>
-          <span id="header-kw-badge" class="block mt-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate max-w-[145px]">KW</span>
+          <span id="header-kw-badge" class="block mt-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate max-w-[138px]">KW</span>
         </div>
       </div>
 
@@ -144,8 +140,12 @@
         <button id="btn-player-sabine" type="button" data-player="sabine" class="player-switch-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition-all">Sabine</button>
       </div>
 
-      <!-- Rechts: Luxus-Münz-Konto-Pille + Einstellungen -->
+      <!-- Rechts: Cloud-Status-Pille, Luxus-Münz-Konto-Pille & Einstellungen -->
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="header-sync-btn" type="button" title="Cloud-Diagnose öffnen" class="inline-flex items-center gap-1 px-2 py-1 rounded-full text-[9px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 transition-colors cursor-pointer">
+          <span id="header-sync-indicator" class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span>
+          <span id="header-sync-text" class="hidden sm:inline">Sync…</span>
+        </button>
         <button id="btn-open-wallet" type="button" class="jc-wallet-pill flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full cursor-pointer" aria-label="Jabbel-Konto öffnen">
           <span id="header-jc-coin"></span>
           <span id="header-jc-balance" class="text-xs font-black text-amber-950 dark:text-amber-200 tabular-nums whitespace-nowrap">0 JC</span>
@@ -165,7 +165,7 @@
     <section id="tab-view" class="animate-pop"></section>
   </main>
 
-  <!-- Feste Bottom Navigation -->
+  <!-- Feste Bottom Navigation (5 Tabs) -->
   <nav class="fixed bottom-0 inset-x-0 z-40 glass-bar border-t border-stone-200/80 dark:border-slate-800">
     <div class="max-w-lg mx-auto px-1.5 py-2 grid grid-cols-5 gap-1">
       <button type="button" data-tab="tasks" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition-all">
@@ -174,7 +174,7 @@
       </button>
       <button type="button" data-tab="abc" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition-all">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
-        <span class="text-[10px] font-bold">ABC-Date</span>
+        <span class="text-[10px] font-bold">ABC-Dates</span>
       </button>
       <button type="button" data-tab="shop" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition-all">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
@@ -209,11 +209,11 @@
             <label for="task-category" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Raum-Kategorie</label>
             <select id="task-category" class="w-full px-3 py-2.5 rounded-xl bg-cream dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-coral-500/40">
               <option value="kueche">🍳 Küche</option>
-              <option value="badezimmer">🚿 Badezimmer</option>
-              <option value="wohnung">🏠 Gesamte Wohnung</option>
-              <option value="waesche">🛏️ Schlafzimmer &amp; Wäsche</option>
-              <option value="orga">🛒 Besorgungen &amp; Orga</option>
-              <option value="paarzeit">💝 Paarzeit &amp; Extras</option>
+              <option value="bad">🚿 Bad</option>
+              <option value="wohnzimmer">🛋️ Wohnzimmer</option>
+              <option value="schlafzimmer">🛏️ Schlafzimmer</option>
+              <option value="orga">🛒 Haushalt &amp; Orga</option>
+              <option value="gemeinsam">💝 Gemeinsam</option>
             </select>
           </div>
           <div>
@@ -235,6 +235,10 @@
             <label for="task-xp" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">XP (Statistik)</label>
             <input id="task-xp" type="number" min="5" max="500" step="5" value="25" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-white focus:outline-none" />
           </div>
+        </div>
+        <div>
+          <label for="task-note" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Notiz (optional)</label>
+          <input id="task-note" type="text" placeholder="z.B. bitte bis Freitag erledigen" class="w-full px-3.5 py-2.5 rounded-xl bg-cream dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-coral-500/40" />
         </div>
         <button type="submit" id="modal-task-submit" class="w-full py-3 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white font-extrabold text-sm shadow-sm transition-colors">
           Aufgabe speichern
@@ -287,7 +291,7 @@
     </div>
   </div>
 
-  <!-- Modal: Löschen bestätigen (generisch für Aufgaben & Belohnungen) -->
+  <!-- Modal: Löschen bestätigen -->
   <div id="modal-confirm-delete" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-stone-100 dark:border-slate-800 animate-pop text-center space-y-4">
       <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-500 flex items-center justify-center text-2xl">🗑️</div>
@@ -318,14 +322,14 @@
       <div id="wallet-kpis" class="grid grid-cols-3 gap-2 mb-4 shrink-0"></div>
       <div id="wallet-filters" class="flex items-center gap-1.5 mb-3 shrink-0">
         <button type="button" data-wallet-filter="all" class="wallet-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition-all">Alle</button>
-        <button type="button" data-wallet-filter="in" class="wallet-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition-all">Einnahmen (+)</button>
-        <button type="button" data-wallet-filter="out" class="wallet-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition-all">Ausgaben (-)</button>
+        <button type="button" data-wallet-filter="in" class="wallet-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition-all">Einnahmen</button>
+        <button type="button" data-wallet-filter="out" class="wallet-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition-all">Ausgaben</button>
       </div>
       <div id="wallet-tx-list" class="space-y-2 overflow-y-auto pr-1 flex-1 min-h-[150px] max-h-[42vh]"></div>
     </div>
   </div>
 
-  <!-- Modal: Einstellungen -->
+  <!-- Modal: Einstellungen & Cloud-Diagnose -->
   <div id="modal-settings" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 shadow-2xl border border-stone-100 dark:border-slate-800 animate-pop max-h-[92vh] overflow-y-auto space-y-4">
       <div class="flex items-center justify-between">
@@ -369,7 +373,7 @@
         </div>
       </div>
 
-      <!-- Namen bearbeiten -->
+      <!-- Spielernamen bearbeiten -->
       <div class="bg-cream dark:bg-slate-800/70 rounded-2xl p-3.5 border border-stone-200/70 dark:border-slate-700 space-y-2.5">
         <div class="text-xs font-bold text-slate-800 dark:text-white">Spieler-Namen</div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -387,33 +391,39 @@
         </button>
       </div>
 
-      <!-- Cloud Sync & Haushalts-Raum-Code -->
-      <div class="bg-cream dark:bg-slate-800/70 rounded-2xl p-3.5 border border-stone-200/70 dark:border-slate-700 space-y-2.5">
+      <!-- Cloud-Diagnose-Bereich (Supabase Cloud-Monitor) -->
+      <div id="settings-cloud-section" class="bg-cream dark:bg-slate-800/70 rounded-2xl p-3.5 border border-stone-200/70 dark:border-slate-700 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="text-xs font-bold text-slate-800 dark:text-white">Supabase Live-Sync</span>
-          <span id="settings-sync-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Bereit</span>
+          <span class="text-xs font-bold text-slate-800 dark:text-white">Cloud-Monitor (Supabase)</span>
+          <span id="settings-sync-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">Sync…</span>
         </div>
         <div class="flex gap-2">
           <input id="input-room-code" type="text" maxlength="32" placeholder="JABINE-HOME" class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs font-extrabold uppercase tracking-wider text-coral-600 dark:text-coral-400 focus:outline-none" />
           <button type="button" id="btn-apply-room-code" class="px-3 py-2 rounded-xl bg-coral-500 hover:bg-coral-600 text-white text-xs font-extrabold whitespace-nowrap">Raum laden</button>
         </div>
-        <button type="button" id="btn-manual-sync-now" class="w-full py-2 rounded-xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold">
-          🔄 Jetzt mit Cloud synchronisieren
+        <div class="rounded-xl bg-white/90 dark:bg-slate-900/80 border border-stone-200/70 dark:border-slate-700 p-2.5 text-[10px] space-y-1 text-slate-600 dark:text-slate-300 font-mono">
+          <div><span class="font-bold text-slate-500 dark:text-slate-400">Status:</span> <span id="diag-status">Prüfe Verbindung…</span></div>
+          <div><span class="font-bold text-slate-500 dark:text-slate-400">HTTP-Code:</span> <span id="diag-http">–</span></div>
+          <div><span class="font-bold text-slate-500 dark:text-slate-400">Letzter Sync:</span> <span id="diag-time">–</span></div>
+          <div class="break-words"><span class="font-bold text-slate-500 dark:text-slate-400">Antwort:</span> <span id="diag-msg">Noch keine Anfrage gesendet</span></div>
+        </div>
+        <button type="button" id="btn-manual-sync-now" class="w-full py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-900 text-white text-xs font-extrabold">
+          🔄 Verbindung testen &amp; synchronisieren
         </button>
       </div>
 
       <!-- Wochenwechsel manuell -->
       <button type="button" id="btn-settings-new-week" class="w-full py-2.5 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800/60 text-xs font-extrabold">
-        📅 Neue Woche jetzt starten
+        📅 Neue Woche starten
       </button>
 
       <!-- JSON-Backup Export & Import -->
       <div class="grid grid-cols-2 gap-2.5">
         <button type="button" id="btn-export-json" class="py-2.5 rounded-2xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">
-          ⬇ Backup Export
+          ⬇ JSON-Export
         </button>
         <button type="button" id="btn-import-json" class="py-2.5 rounded-2xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">
-          ⬆ Backup Import
+          ⬆ JSON-Import
         </button>
         <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
       </div>
@@ -465,7 +475,7 @@
       // =========================================================
       // SUPABASE KONFIGURATION & KONSTANTEN
       // =========================================================
-      var SUPABASE_REST_URL = 'https://oxfiwivmmpsqzyowdoiw.supabase.co/rest/v1/';
+      var SUPABASE_URL = 'https://oxfiwivmmpsqzyowdoiw.supabase.co/rest/v1/';
       var SUPABASE_KEY = 'sb_publishable_8Z9QxAZmTmpQTahnOwBncQ_DbpQhqFu';
       var SUPABASE_TABLE = 'households';
       var DEFAULT_ROOM_CODE = 'JABINE-HOME';
@@ -474,19 +484,31 @@
       var XP_PER_LEVEL = 120;
       var ACHIEVEMENT_BONUS_JC = 15;
       var ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
-      var coinUid = 0;
 
-      // Sync-Status-Verwaltung
+      var coinUid = 0;
+      var abcRolling = false;
+      var pendingDelete = null;
+
       var syncStatus = {
-        mode: 'init', // 'synced' | 'syncing' | 'offline' | 'error'
-        label: 'Sync',
+        mode: 'syncing', // 'synced' | 'syncing' | 'error'
+        httpCode: '–',
+        lastSyncTime: '–',
+        message: 'Initialisiere…',
         lastRemoteUpdatedAt: null,
         isSaving: false,
         pendingPush: false
       };
 
       function getRestBaseUrl() {
-        return SUPABASE_REST_URL.replace(/\/+$/, '');
+        var clean = String(SUPABASE_URL || '').replace(/\/+$/, '');
+        if (!/\/rest\/v1$/i.test(clean)) {
+          clean += '/rest/v1';
+        }
+        return clean;
+      }
+
+      function getHouseholdsUrl(queryString) {
+        return getRestBaseUrl() + '/' + SUPABASE_TABLE + (queryString ? '?' + queryString : '');
       }
 
       function getSupabaseHeaders(preferHeader) {
@@ -499,6 +521,10 @@
         return h;
       }
 
+      function formatNowTime() {
+        return new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
       function normalizeRoomCode(raw) {
         var cleaned = String(raw || DEFAULT_ROOM_CODE).trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
         return cleaned || DEFAULT_ROOM_CODE;
@@ -506,8 +532,7 @@
 
       function loadSavedRoomCode() {
         try {
-          var saved = localStorage.getItem(ROOM_STORAGE_KEY);
-          return normalizeRoomCode(saved || DEFAULT_ROOM_CODE);
+          return normalizeRoomCode(localStorage.getItem(ROOM_STORAGE_KEY) || DEFAULT_ROOM_CODE);
         } catch (e) {
           return DEFAULT_ROOM_CODE;
         }
@@ -520,7 +545,7 @@
       }
 
       // =========================================================
-      // EDLE LUXUS-CHAMPAGNER-MÜNZE (EINDEUTIGE GRADIENT-IDS)
+      // LUXUS-CHAMPAGNER-MÜNZE (INLINE SVG, EINDEUTIGE IDS)
       // =========================================================
       function renderJabbelCoin(sizeClass) {
         coinUid += 1;
@@ -559,63 +584,63 @@
       }
 
       // =========================================================
-      // RAUM-KATEGORIEN (6 KATEGORIEN)
+      // 6 RAUM-KATEGORIEN
       // =========================================================
       var CATEGORIES = {
         kueche: { label: 'Küche', emoji: '🍳', badge: 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60' },
-        badezimmer: { label: 'Badezimmer', emoji: '🚿', badge: 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800/60' },
-        wohnung: { label: 'Gesamte Wohnung', emoji: '🏠', badge: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60' },
-        waesche: { label: 'Schlafzimmer & Wäsche', emoji: '🛏️', badge: 'bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800/60' },
-        orga: { label: 'Besorgungen & Orga', emoji: '🛒', badge: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700' },
-        paarzeit: { label: 'Paarzeit & Extras', emoji: '💝', badge: 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60' }
+        bad: { label: 'Bad', emoji: '🚿', badge: 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800/60' },
+        wohnzimmer: { label: 'Wohnzimmer', emoji: '🛋️', badge: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60' },
+        schlafzimmer: { label: 'Schlafzimmer', emoji: '🛏️', badge: 'bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800/60' },
+        orga: { label: 'Haushalt & Orga', emoji: '🛒', badge: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700' },
+        gemeinsam: { label: 'Gemeinsam', emoji: '💝', badge: 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60' }
       };
 
       // =========================================================
-      // 36 VORINSTALLIERTE AUFGABEN (5–65 JC)
+      // 36 VORINSTALLIERTE AUFGABEN (JE 6 PRO KATEGORIE)
       // =========================================================
       function createDefaultTasks() {
         return [
-          { id: 't_k1', title: 'Spülmaschine aus- & einräumen', category: 'kueche', jc: 10, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_k2', title: 'Arbeitsflächen & Herd wischen', category: 'kueche', jc: 15, xp: 20, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_k3', title: 'Kühlschrank ausmisten & reinigen', category: 'kueche', jc: 45, xp: 55, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_k4', title: 'Müll & Biomüll rausbringen', category: 'kueche', jc: 8, xp: 10, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_k5', title: 'Backofen gründlich sauber machen', category: 'kueche', jc: 55, xp: 65, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_k6', title: 'Kaffeemaschine / Wasserkocher entkalken', category: 'kueche', jc: 18, xp: 25, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_k1', title: 'Spülmaschine aus- & einräumen', category: 'kueche', jc: 10, xp: 15, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_k2', title: 'Arbeitsflächen & Herd wischen', category: 'kueche', jc: 15, xp: 20, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_k3', title: 'Kühlschrank ausmisten & reinigen', category: 'kueche', jc: 45, xp: 55, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_k4', title: 'Müll & Biomüll rausbringen', category: 'kueche', jc: 8, xp: 10, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_k5', title: 'Backofen gründlich sauber machen', category: 'kueche', jc: 55, xp: 65, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_k6', title: 'Kaffeemaschine entkalken', category: 'kueche', jc: 18, xp: 25, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
 
-          { id: 't_b1', title: 'Waschbecken & Spiegel putzen', category: 'badezimmer', jc: 10, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_b2', title: 'Toilette gründlich reinigen', category: 'badezimmer', jc: 20, xp: 25, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_b3', title: 'Dusche / Badewanne schrubben', category: 'badezimmer', jc: 40, xp: 50, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_b4', title: 'Handtücher wechseln', category: 'badezimmer', jc: 8, xp: 10, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_b5', title: 'Badboden saugen & wischen', category: 'badezimmer', jc: 22, xp: 30, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_b6', title: 'Abflüsse reinigen & nachfüllen', category: 'badezimmer', jc: 12, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_b1', title: 'Waschbecken & Spiegel putzen', category: 'bad', jc: 10, xp: 15, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_b2', title: 'Toilette gründlich reinigen', category: 'bad', jc: 20, xp: 25, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_b3', title: 'Dusche / Badewanne schrubben', category: 'bad', jc: 40, xp: 50, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_b4', title: 'Handtücher wechseln', category: 'bad', jc: 8, xp: 10, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_b5', title: 'Badboden saugen & wischen', category: 'bad', jc: 22, xp: 30, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_b6', title: 'Abflüsse reinigen & Seife nachfüllen', category: 'bad', jc: 12, xp: 15, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
 
-          { id: 't_w1', title: 'Komplette Wohnung staubsaugen', category: 'wohnung', jc: 30, xp: 35, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_w2', title: 'Böden feucht wischen', category: 'wohnung', jc: 45, xp: 55, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_w3', title: 'Staubwischen in allen Zimmern', category: 'wohnung', jc: 25, xp: 30, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_w4', title: 'Fenster putzen', category: 'wohnung', jc: 60, xp: 75, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_w5', title: 'Pflanzen gießen & pflegen', category: 'wohnung', jc: 10, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_w6', title: 'Flur & Schuhe aufräumen', category: 'wohnung', jc: 12, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_w1', title: 'Wohnung komplett staubsaugen', category: 'wohnzimmer', jc: 30, xp: 35, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_w2', title: 'Böden feucht wischen', category: 'wohnzimmer', jc: 45, xp: 55, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_w3', title: 'Staubwischen in allen Zimmern', category: 'wohnzimmer', jc: 25, xp: 30, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_w4', title: 'Fenster putzen', category: 'wohnzimmer', jc: 60, xp: 75, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_w5', title: 'Pflanzen gießen & pflegen', category: 'wohnzimmer', jc: 10, xp: 15, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_w6', title: 'Couch & Kissen ordentlich machen', category: 'wohnzimmer', jc: 10, xp: 12, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
 
-          { id: 't_s1', title: 'Bett frisch beziehen', category: 'waesche', jc: 20, xp: 25, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_s2', title: 'Eine Ladung Wäsche waschen & aufhängen', category: 'waesche', jc: 18, xp: 25, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_s3', title: 'Wäsche abhängen & zusammenlegen', category: 'waesche', jc: 22, xp: 25, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_s4', title: 'Kleiderschrank kurz ordnen', category: 'waesche', jc: 25, xp: 30, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_s5', title: 'Nachttische aufräumen & abwischen', category: 'waesche', jc: 8, xp: 10, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_s6', title: 'Hemden / Blusen bügeln', category: 'waesche', jc: 30, xp: 35, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_s1', title: 'Bett frisch beziehen', category: 'schlafzimmer', jc: 20, xp: 25, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_s2', title: 'Wäsche waschen & aufhängen', category: 'schlafzimmer', jc: 18, xp: 25, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_s3', title: 'Wäsche abhängen & zusammenlegen', category: 'schlafzimmer', jc: 22, xp: 25, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_s4', title: 'Kleiderschrank kurz ordnen', category: 'schlafzimmer', jc: 25, xp: 30, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_s5', title: 'Nachttische aufräumen & abwischen', category: 'schlafzimmer', jc: 8, xp: 10, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_s6', title: 'Hemden / Blusen bügeln', category: 'schlafzimmer', jc: 30, xp: 35, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
 
-          { id: 't_o1', title: 'Wocheneinkauf planen & erledigen', category: 'orga', jc: 45, xp: 55, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_o2', title: 'Pfandflaschen wegbringen', category: 'orga', jc: 12, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_o3', title: 'Altglas / Altpapier entsorgen', category: 'orga', jc: 10, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_o4', title: 'Post abheften & Rechnungen klären', category: 'orga', jc: 25, xp: 30, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_o5', title: 'Pakete zur Post bringen / abholen', category: 'orga', jc: 15, xp: 20, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_o6', title: 'Kleine Besorgung (Apotheke/Drogerie)', category: 'orga', jc: 12, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_o1', title: 'Wocheneinkauf planen & erledigen', category: 'orga', jc: 45, xp: 55, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_o2', title: 'Pfandflaschen wegbringen', category: 'orga', jc: 12, xp: 15, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_o3', title: 'Altglas / Altpapier entsorgen', category: 'orga', jc: 10, xp: 15, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_o4', title: 'Post abheften & Rechnungen klären', category: 'orga', jc: 25, xp: 30, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_o5', title: 'Pakete zur Post bringen / abholen', category: 'orga', jc: 15, xp: 20, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_o6', title: 'Kleine Besorgung (Apotheke/Drogerie)', category: 'orga', jc: 12, xp: 15, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
 
-          { id: 't_p1', title: 'Überraschungs-Kaffee oder Tee bringen', category: 'paarzeit', jc: 6, xp: 10, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_p2', title: 'Abendessen für beide kochen', category: 'paarzeit', jc: 30, xp: 40, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_p3', title: '15 Min. Schulter- oder Rückenmassage', category: 'paarzeit', jc: 25, xp: 30, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_p4', title: 'Gemeinsamen Spaziergang vorschlagen', category: 'paarzeit', jc: 12, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_p5', title: 'Kleine süße Notiz verstecken', category: 'paarzeit', jc: 8, xp: 12, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
-          { id: 't_p6', title: 'Nächstes Date komplett organisieren', category: 'paarzeit', jc: 50, xp: 60, pinnedFor: 'none', overdue: false, done: false, doneBy: null }
+          { id: 't_p1', title: 'Überraschungs-Kaffee oder Tee bringen', category: 'gemeinsam', jc: 6, xp: 10, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_p2', title: 'Abendessen für beide kochen', category: 'gemeinsam', jc: 30, xp: 40, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_p3', title: '15 Min. Schulter- oder Rückenmassage', category: 'gemeinsam', jc: 25, xp: 30, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_p4', title: 'Gemeinsamen Spaziergang vorschlagen', category: 'gemeinsam', jc: 12, xp: 15, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_p5', title: 'Kleine süße Notiz verstecken', category: 'gemeinsam', jc: 8, xp: 12, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_p6', title: 'Nächstes Date komplett organisieren', category: 'gemeinsam', jc: 50, xp: 60, note: '', pinnedFor: 'none', overdue: false, done: false, doneBy: null }
         ];
       }
 
@@ -659,12 +684,12 @@
         { id: 'a4', title: 'Haushalts-Maschine', desc: '30 Aufgaben erledigen', goal: 30, type: 'player', icon: '🤖', val: function (s, p) { return p.tasksDone; } },
         { id: 'a5', title: 'Jabine-Legende', desc: '60 Aufgaben erledigen', goal: 60, type: 'player', icon: '👑', val: function (s, p) { return p.tasksDone; } },
         { id: 'a6', title: 'Wochen-Sprint', desc: '5 Aufgaben in einer Woche', goal: 5, type: 'player', icon: '🏃', val: function (s, p) { return p.tasksDoneThisWeek || 0; } },
-        { id: 'a7', title: 'Bad-Glanz', desc: '3x Badezimmer erledigt', goal: 3, type: 'player', icon: '🚿', val: function (s, p) { return (p.catDone && p.catDone.badezimmer) || 0; } },
+        { id: 'a7', title: 'Bad-Glanz', desc: '3x Bad erledigt', goal: 3, type: 'player', icon: '🚿', val: function (s, p) { return (p.catDone && p.catDone.bad) || 0; } },
         { id: 'a8', title: 'Küchen-Chef', desc: '3x Küche erledigt', goal: 3, type: 'player', icon: '🍳', val: function (s, p) { return (p.catDone && p.catDone.kueche) || 0; } },
-        { id: 'a9', title: 'Wohnungs-Profi', desc: '3x Gesamte Wohnung', goal: 3, type: 'player', icon: '🏠', val: function (s, p) { return (p.catDone && p.catDone.wohnung) || 0; } },
-        { id: 'a10', title: 'Wäsche-Wunder', desc: '3x Schlafzimmer & Wäsche', goal: 3, type: 'player', icon: '🧺', val: function (s, p) { return (p.catDone && p.catDone.waesche) || 0; } },
-        { id: 'a11', title: 'Orga-Talent', desc: '3x Besorgungen & Orga', goal: 3, type: 'player', icon: '🛒', val: function (s, p) { return (p.catDone && p.catDone.orga) || 0; } },
-        { id: 'a12', title: 'Herzmensch', desc: '3x Paarzeit & Extras', goal: 3, type: 'player', icon: '💝', val: function (s, p) { return (p.catDone && p.catDone.paarzeit) || 0; } },
+        { id: 'a9', title: 'Wohnungs-Profi', desc: '3x Wohnzimmer erledigt', goal: 3, type: 'player', icon: '🛋️', val: function (s, p) { return (p.catDone && p.catDone.wohnzimmer) || 0; } },
+        { id: 'a10', title: 'Schlaf- & Wäsche-Profi', desc: '3x Schlafzimmer erledigt', goal: 3, type: 'player', icon: '🛏️', val: function (s, p) { return (p.catDone && p.catDone.schlafzimmer) || 0; } },
+        { id: 'a11', title: 'Orga-Talent', desc: '3x Haushalt & Orga', goal: 3, type: 'player', icon: '🛒', val: function (s, p) { return (p.catDone && p.catDone.orga) || 0; } },
+        { id: 'a12', title: 'Herzmensch', desc: '3x Gemeinsam erledigt', goal: 3, type: 'player', icon: '💝', val: function (s, p) { return (p.catDone && p.catDone.gemeinsam) || 0; } },
         { id: 'a13', title: 'Prioritäten-Profi', desc: '3 angepinnte Aufgaben erledigt', goal: 3, type: 'player', icon: '📌', val: function (s, p) { return p.pinnedDone || 0; } },
         { id: 'a14', title: 'Retter in der Not', desc: '1 überfällige Aufgabe gerettet', goal: 1, type: 'player', icon: '🦸', val: function (s, p) { return p.overdueRescued || 0; } },
         { id: 'a15', title: 'Kreativ-Kopf', desc: '1 eigene Aufgabe erstellt', goal: 1, type: 'player', icon: '✍️', val: function (s, p) { return p.tasksCreated || 0; } },
@@ -679,7 +704,7 @@
       ];
 
       // =========================================================
-      // ABC-DATE IDEEN (A–Z, JE 2–3 VORSCHLÄGE)
+      // ABC-DATE IDEEN (A–Z)
       // =========================================================
       var DEFAULT_ABC_IDEAS = {
         A: ['Ausflug ins Grüne mit Picknickdecke', 'Abendessen bei Kerzenschein kochen'],
@@ -691,7 +716,7 @@
         G: ['Gemeinsam backen (Zimtschnecken)', 'Garten- oder Balkonabend mit Lichtern'],
         H: ['Handyfreier Abend mit Musik', 'Heimkino mit Popcorn & Decken'],
         I: ['Italienischer Abend (Pasta & Wein)', 'Indoor-Picknick im Wohnzimmer'],
-        J: ['Jazz-Playlist & Drinks', 'Kleines Geschicklichkeits-Duell'],
+        J: ['Jazz-Playlist & Drinks', 'Jenga- oder Geschicklichkeits-Duell'],
         K: ['Kinoabend nach Wahl', 'Kochen mit verbundenen Augen'],
         L: ['Laternen- oder Nachtspaziergang', 'Lieblingslieder-Quiz machen'],
         M: ['Massage-Abend zu zweit', 'Museum oder Ausstellung besuchen'],
@@ -705,7 +730,7 @@
         U: ['Überraschungs-Date für den anderen', 'Unbekanntes Viertel erkunden'],
         V: ['Foto-Rückblick eurer schönsten Momente', 'Aussichtsturm oder Dachterrasse'],
         W: ['Waffel-Abend mit Toppings', 'Wein- oder Limo-Tasting'],
-        X: ['XXL-Kuscheldecken-Festung bauen', 'Musik-Challenge ausprobieren'],
+        X: ['XXL-Kuscheldecken-Festung bauen', 'X-beliebige Musik-Challenge ausprobieren'],
         Y: ['Yoga-Einheit zu zweit', 'YouTube-Kochtutorial nachkochen'],
         Z: ['Zusammen Bucketlist schreiben', 'Tierpark- oder Zoo-Besuch']
       };
@@ -832,37 +857,46 @@
       }
 
       function updateSyncUi() {
+        var btn = document.getElementById('header-sync-btn');
         var dot = document.getElementById('header-sync-indicator');
         var txt = document.getElementById('header-sync-text');
         var badge = document.getElementById('settings-sync-badge');
-        if (dot && txt) {
-          dot.className = 'w-1.5 h-1.5 rounded-full ';
+        var diagStatus = document.getElementById('diag-status');
+        var diagHttp = document.getElementById('diag-http');
+        var diagTime = document.getElementById('diag-time');
+        var diagMsg = document.getElementById('diag-msg');
+
+        if (btn && dot && txt) {
           if (syncStatus.mode === 'synced') {
-            dot.className += 'bg-emerald-500';
-            txt.textContent = 'Live';
+            btn.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[9px] font-extrabold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 transition-colors cursor-pointer';
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
+            txt.textContent = 'Cloud OK';
           } else if (syncStatus.mode === 'syncing') {
-            dot.className += 'bg-sky-500 animate-pulse';
+            btn.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[9px] font-extrabold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 transition-colors cursor-pointer';
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse';
             txt.textContent = 'Sync…';
-          } else if (syncStatus.mode === 'offline') {
-            dot.className += 'bg-amber-400';
-            txt.textContent = 'Lokal';
           } else {
-            dot.className += 'bg-rose-500';
-            txt.textContent = 'Offline';
+            btn.className = 'inline-flex items-center gap-1 px-2 py-1 rounded-full text-[9px] font-extrabold bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/80 dark:border-rose-800/60 transition-colors cursor-pointer';
+            dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
+            txt.textContent = 'Cloud-Fehler';
           }
         }
         if (badge) {
           if (syncStatus.mode === 'synced') {
             badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800';
-            badge.textContent = 'Cloud Sync aktiv';
+            badge.textContent = 'Cloud OK';
           } else if (syncStatus.mode === 'syncing') {
-            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-sky-100 text-sky-800';
-            badge.textContent = 'Synchronisiert…';
-          } else {
             badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800';
-            badge.textContent = 'Lokal / Fallback';
+            badge.textContent = 'Sync…';
+          } else {
+            badge.className = 'px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800';
+            badge.textContent = 'Cloud-Fehler';
           }
         }
+        if (diagStatus) diagStatus.textContent = syncStatus.mode === 'synced' ? 'Verbunden / Synchronisiert' : (syncStatus.mode === 'syncing' ? 'Synchronisiere…' : 'Fehler');
+        if (diagHttp) diagHttp.textContent = String(syncStatus.httpCode || '–');
+        if (diagTime) diagTime.textContent = syncStatus.lastSyncTime || '–';
+        if (diagMsg) diagMsg.textContent = syncStatus.message || '–';
       }
 
       async function pushStateToSupabase(roomOverride) {
@@ -877,10 +911,11 @@
         }
         syncStatus.isSaving = true;
         syncStatus.mode = 'syncing';
+        syncStatus.message = 'Speichere in Raum ' + room + '…';
         updateSyncUi();
 
         try {
-          var url = getRestBaseUrl() + '/' + SUPABASE_TABLE + '?on_conflict=room_code';
+          var url = getHouseholdsUrl('on_conflict=room_code');
           var nowIso = new Date().toISOString();
           var payload = [{
             room_code: room,
@@ -892,8 +927,11 @@
             headers: getSupabaseHeaders('resolution=merge-duplicates,return=representation'),
             body: JSON.stringify(payload)
           });
+          syncStatus.httpCode = res.status;
           if (!res.ok) {
-            throw new Error('HTTP ' + res.status);
+            var errText = '';
+            try { errText = await res.text(); } catch (e) {}
+            throw new Error('HTTP ' + res.status + (errText ? ' · ' + errText.slice(0, 120) : ''));
           }
           var rows = await res.json();
           if (Array.isArray(rows) && rows[0] && rows[0].updated_at) {
@@ -902,8 +940,11 @@
             syncStatus.lastRemoteUpdatedAt = nowIso;
           }
           syncStatus.mode = 'synced';
+          syncStatus.lastSyncTime = formatNowTime();
+          syncStatus.message = 'Gespeichert (' + room + ')';
         } catch (err) {
-          syncStatus.mode = 'offline';
+          syncStatus.mode = 'error';
+          syncStatus.message = (err && err.message) ? err.message : 'Netzwerkfehler';
         } finally {
           syncStatus.isSaving = false;
           updateSyncUi();
@@ -929,16 +970,21 @@
           return false;
         }
 
+        syncStatus.mode = 'syncing';
+        syncStatus.message = 'Lade Raum ' + room + '…';
+        updateSyncUi();
+
         try {
-          var endpoint = getRestBaseUrl() + '/' + SUPABASE_TABLE +
-            '?room_code=eq.' + encodeURIComponent(room) +
-            '&select=state_json,updated_at';
+          var endpoint = getHouseholdsUrl('room_code=eq.' + encodeURIComponent(room) + '&select=*');
           var res = await fetch(endpoint, {
             method: 'GET',
             headers: getSupabaseHeaders()
           });
+          syncStatus.httpCode = res.status;
           if (!res.ok) {
-            throw new Error('HTTP ' + res.status);
+            var errText = '';
+            try { errText = await res.text(); } catch (e) {}
+            throw new Error('HTTP ' + res.status + (errText ? ' · ' + errText.slice(0, 120) : ''));
           }
           var rows = await res.json();
           if (Array.isArray(rows) && rows.length > 0) {
@@ -970,33 +1016,38 @@
               }
               syncStatus.lastRemoteUpdatedAt = remoteUpdated;
               syncStatus.mode = 'synced';
+              syncStatus.lastSyncTime = formatNowTime();
+              syncStatus.message = 'Raum "' + room + '" geladen';
               saveLocalStateOnly();
               checkAutoWeekRollover(true);
               updateSyncUi();
               if (opts.renderAfter !== false) render();
-              if (opts.notify) showToast('☁️ Mit Raum "' + room + '" synchronisiert', 'sage');
+              if (opts.notify) showToast('☁️ Cloud OK · Raum "' + room + '" synchronisiert', 'sage');
               return true;
             }
             syncStatus.mode = 'synced';
+            syncStatus.lastSyncTime = formatNowTime();
+            syncStatus.message = 'Aktuell (' + room + ')';
             updateSyncUi();
+            if (opts.notify) showToast('☁️ Cloud OK · Alles aktuell', 'sage');
             return false;
           } else {
-            // Raum existiert noch nicht -> Initialzustand per POST anlegen
             state.roomCode = room;
             await pushStateToSupabase(room);
             if (opts.renderAfter !== false) render();
+            if (opts.notify) showToast('☁️ Neuer Raum "' + room + '" in Supabase angelegt', 'sage');
             return true;
           }
         } catch (err) {
-          syncStatus.mode = 'offline';
+          syncStatus.mode = 'error';
+          syncStatus.message = (err && err.message) ? err.message : 'Netzwerkfehler';
           updateSyncUi();
-          if (opts.notify) showToast('Offline-Modus: Lokaler Stand aktiv', 'coral');
+          if (opts.notify) showToast('Cloud-Fehler: ' + syncStatus.message, 'coral');
           return false;
         }
       }
 
-      var initialRoom = loadSavedRoomCode();
-      var state = loadLocalState(initialRoom);
+      var state = loadLocalState(loadSavedRoomCode());
 
       function escapeHtml(str) {
         return String(str)
@@ -1244,11 +1295,11 @@
             '<div class="text-sm font-black text-amber-950 dark:text-amber-100 mt-0.5 tabular-nums">' + p.jabbelCredits + ' JC</div>' +
           '</div>' +
           '<div class="rounded-2xl p-2.5 bg-sage-50 dark:bg-emerald-950/40 border border-sage-100 dark:border-emerald-800/60 text-center">' +
-            '<div class="text-[9px] font-bold text-sage-600 dark:text-emerald-300 uppercase">Erhalten</div>' +
+            '<div class="text-[9px] font-bold text-sage-600 dark:text-emerald-300 uppercase">Einnahmen</div>' +
             '<div class="text-sm font-black text-sage-600 dark:text-emerald-200 mt-0.5 tabular-nums">+' + totalIn + ' JC</div>' +
           '</div>' +
           '<div class="rounded-2xl p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-800/60 text-center">' +
-            '<div class="text-[9px] font-bold text-rose-600 dark:text-rose-300 uppercase">Ausgegeben</div>' +
+            '<div class="text-[9px] font-bold text-rose-600 dark:text-rose-300 uppercase">Ausgaben</div>' +
             '<div class="text-sm font-black text-rose-600 dark:text-rose-200 mt-0.5 tabular-nums">-' + totalOut + ' JC</div>' +
           '</div>';
 
@@ -1294,11 +1345,11 @@
         var q = (state.taskSearch || '').trim().toLowerCase();
         var list = state.tasks.filter(function (t) {
           if (state.taskFilter !== 'all' && t.category !== state.taskFilter) return false;
-          if (q && t.title.toLowerCase().indexOf(q) === -1) return false;
+          if (q && t.title.toLowerCase().indexOf(q) === -1 && !(t.note && t.note.toLowerCase().indexOf(q) !== -1)) return false;
           var af = state.assignFilter;
           if (af === 'jan' && t.pinnedFor !== 'jan' && t.pinnedFor !== 'both') return false;
           if (af === 'sabine' && t.pinnedFor !== 'sabine' && t.pinnedFor !== 'both') return false;
-          if (af === 'both' && t.pinnedFor !== 'both') return false;
+          if (af === 'pinned' && (!t.pinnedFor || t.pinnedFor === 'none')) return false;
           if (af === 'overdue' && !t.overdue) return false;
           return true;
         });
@@ -1321,7 +1372,7 @@
           return '<div class="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center border border-dashed border-stone-200 dark:border-slate-700 text-xs text-slate-400">Keine passenden Aufgaben gefunden.</div>';
         }
         return list.map(function (t) {
-          var cat = CATEGORIES[t.category] || CATEGORIES.wohnung;
+          var cat = CATEGORIES[t.category] || CATEGORIES.wohnzimmer;
           var pinned = t.pinnedFor && t.pinnedFor !== 'none';
           var cardCls = 'bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800';
           if (!t.done && t.overdue) cardCls = 'bg-rose-50/70 dark:bg-rose-950/30 border-2 border-rose-400 dark:border-rose-500/80';
@@ -1340,6 +1391,7 @@
                   pinBadge +
                   '<h4 class="text-sm font-bold ' + (t.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-white') + '">' + escapeHtml(t.title) + '</h4>' +
                 '</div>' +
+                (t.note ? '<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 italic">' + escapeHtml(t.note) + '</p>' : '') +
                 '<div class="flex flex-wrap items-center gap-1.5 mt-2">' +
                   '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ' + cat.badge + '">' + cat.emoji + ' ' + escapeHtml(cat.label) + '</span>' +
                   '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60">' + renderJabbelCoin('w-3.5 h-3.5') + '+' + t.jc + ' JC</span>' +
@@ -1368,13 +1420,14 @@
 
       function renderTasksTab() {
         var overdueCount = state.tasks.filter(function (t) { return t.overdue && !t.done; }).length;
+        var pinnedCount = state.tasks.filter(function (t) { return t.pinnedFor && t.pinnedFor !== 'none' && !t.done; }).length;
         var janName = state.players.jan.name || 'Jan';
         var sabName = state.players.sabine.name || 'Sabine';
         var assignPills = [
           { key: 'all', label: 'Alle' },
-          { key: 'jan', label: 'Für ' + janName },
-          { key: 'sabine', label: 'Für ' + sabName },
-          { key: 'both', label: 'Beide' },
+          { key: 'jan', label: janName },
+          { key: 'sabine', label: sabName },
+          { key: 'pinned', label: 'Angepinnt' + (pinnedCount ? ' (' + pinnedCount + ')' : '') },
           { key: 'overdue', label: 'Überfällig' + (overdueCount ? ' (' + overdueCount + ')' : '') }
         ].map(function (p) {
           var active = state.assignFilter === p.key;
@@ -1395,16 +1448,12 @@
           '</div>' +
           '<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">' + assignPills + '</div>' +
           '<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">' + catPills + '</div>' +
-          '<div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1">' +
-            '<span>' + escapeHtml(state.currentWeek.label) + '</span>' +
-            '<button type="button" id="btn-link-new-week" class="font-bold text-coral-600 dark:text-coral-400 hover:underline">Neue Woche starten</button>' +
-          '</div>' +
           '<div id="task-list" class="space-y-2.5">' + buildTaskListHtml() + '</div>' +
         '</div>';
       }
 
       // =========================================================
-      // TAB 2: ABC-DATE GENERATOR (+30 XP & +10 JC FÜR BEIDE)
+      // TAB 2: ABC-DATES (+30 XP & +10 JC FÜR BEIDE)
       // =========================================================
       function renderAbcTab() {
         var letter = state.abcDates.currentLetter;
@@ -1450,7 +1499,7 @@
 
         return '<div class="space-y-4">' +
           '<div class="flex items-center justify-between gap-2">' +
-            '<div><h3 class="text-lg font-black text-slate-800 dark:text-white">ABC-Date</h3><p class="text-xs text-slate-500 dark:text-slate-400">Beide erhalten +30 XP &amp; +10 JC</p></div>' +
+            '<div><h3 class="text-lg font-black text-slate-800 dark:text-white">ABC-Dates</h3><p class="text-xs text-slate-500 dark:text-slate-400">Beide erhalten +30 XP &amp; +10 JC</p></div>' +
             '<label class="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-full border border-stone-200 dark:border-slate-700 cursor-pointer">' +
               '<input id="chk-abc-open" type="checkbox" ' + (state.abcDates.onlyOpen ? 'checked' : '') + ' class="accent-sage-500" />' +
               '<span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Nur offene</span>' +
@@ -1458,7 +1507,7 @@
           '</div>' +
           '<div class="bg-gradient-to-br from-coral-50 via-white to-rose-50 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/30 rounded-3xl p-5 border border-coral-100 dark:border-slate-800 text-center space-y-3">' +
             '<div class="mx-auto w-20 h-20 rounded-3xl bg-white dark:bg-slate-800 border-2 border-coral-100 dark:border-slate-700 flex items-center justify-center"><span id="abc-display-letter" class="text-4xl font-black text-coral-500">' + (letter || '?') + '</span></div>' +
-            '<button type="button" id="btn-abc-roll" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-coral-500 to-rose-500 text-white font-extrabold text-sm shadow-md">🎲 Buchstabe ziehen</button>' +
+            '<button type="button" id="btn-abc-roll" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-coral-500 to-rose-500 text-white font-extrabold text-sm shadow-md">🎲 Zufälliges Date ziehen</button>' +
           '</div>' +
           detailHtml +
           '<div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-stone-200/80 dark:border-slate-800 space-y-3">' +
@@ -1493,7 +1542,7 @@
             '</div>' +
             '<div class="flex items-center justify-between pt-2 border-t border-stone-100 dark:border-slate-800">' +
               '<span class="inline-flex items-center gap-1 text-[11px] font-black text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-full border border-amber-200/80 dark:border-amber-800/60">' + renderJabbelCoin('w-3.5 h-3.5') + r.cost + ' JC</span>' +
-              '<button type="button" data-action="buy-reward" data-id="' + escapeHtml(r.id) + '" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold ' + (canAfford ? 'bg-rose-500 hover:bg-rose-600 text-white' : 'bg-stone-100 dark:bg-slate-800 text-slate-400') + '">' + (canAfford ? 'Einlösen' : 'Noch ' + (r.cost - p.jabbelCredits) + ' JC') + '</button>' +
+              '<button type="button" data-action="buy-reward" data-id="' + escapeHtml(r.id) + '" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold ' + (canAfford ? 'bg-rose-500 hover:bg-rose-600 text-white' : 'bg-stone-100 dark:bg-slate-800 text-slate-400') + '">' + (canAfford ? 'Kaufen' : 'Noch ' + (r.cost - p.jabbelCredits) + ' JC') + '</button>' +
             '</div>' +
           '</div>';
         }).join('');
@@ -1573,10 +1622,11 @@
           '</div>' +
           '<div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-stone-200/80 dark:border-slate-800">' +
             '<div class="grid grid-cols-3 pb-2 border-b border-stone-200 dark:border-slate-800 text-center text-xs font-black"><span class="text-jan-600 dark:text-blue-400">' + escapeHtml(j.name) + '</span><span class="text-slate-400 font-bold">Vergleich</span><span class="text-rose-600 dark:text-rose-400">' + escapeHtml(s.name) + '</span></div>' +
-            row('Erledigte Aufgaben', j.tasksDone, s.tasksDone) +
+            row('Aktuelle Coins', j.jabbelCredits + ' JC', s.jabbelCredits + ' JC') +
             row('Gesammelte XP', j.xp, s.xp) +
-            row('Aktuelle JC', j.jabbelCredits + ' JC', s.jabbelCredits + ' JC') +
-            row('Ausgegebene JC', (j.totalSpentJc || 0) + ' JC', (s.totalSpentJc || 0) + ' JC') +
+            row('Level', 'Lvl ' + getLevel(j.xp), 'Lvl ' + getLevel(s.xp)) +
+            row('Erledigte Aufgaben', j.tasksDone, s.tasksDone) +
+            row('Eingelöste Gutscheine', j.rewardsRedeemed || 0, s.rewardsRedeemed || 0) +
             row('ABC-Dates (Team)', state.abcDates.doneLetters.length + '/26', state.abcDates.doneLetters.length + '/26') +
           '</div>' +
         '</div>';
@@ -1709,6 +1759,11 @@
         });
 
         document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+        document.getElementById('header-sync-btn').addEventListener('click', function () {
+          openSettingsModal();
+          var sec = document.getElementById('settings-cloud-section');
+          if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
 
         document.getElementById('toggle-dark-mode').addEventListener('change', function (e) {
           state.settings.darkMode = e.target.checked;
@@ -1818,6 +1873,7 @@
           var pinnedFor = document.getElementById('task-pinned-for').value;
           var jc = parseInt(document.getElementById('task-jc').value, 10) || 15;
           var xp = parseInt(document.getElementById('task-xp').value, 10) || 20;
+          var note = document.getElementById('task-note').value.trim();
           if (!title) return;
           if (editId) {
             var t = state.tasks.find(function (item) { return item.id === editId; });
@@ -1827,10 +1883,11 @@
               t.pinnedFor = pinnedFor;
               t.jc = jc;
               t.xp = xp;
+              t.note = note;
               showToast('Aufgabe gespeichert!', 'sage');
             }
           } else {
-            state.tasks.unshift({ id: 't_' + Date.now(), title: title, category: category, jc: jc, xp: xp, pinnedFor: pinnedFor, overdue: false, done: false, doneBy: null });
+            state.tasks.unshift({ id: 't_' + Date.now(), title: title, category: category, jc: jc, xp: xp, note: note, pinnedFor: pinnedFor, overdue: false, done: false, doneBy: null });
             state.players[state.activePlayer].tasksCreated += 1;
             checkAchievements();
             showToast('Neue Aufgabe erstellt!', 'coral');
@@ -1873,13 +1930,13 @@
           var btn = e.target.closest('button');
           if (!btn) return;
 
-          if (btn.id === 'btn-link-new-week') { openModal('modal-new-week'); return; }
           if (btn.id === 'btn-open-new-task') {
             document.getElementById('modal-task-title').textContent = 'Neue Aufgabe';
             document.getElementById('task-edit-id').value = '';
             document.getElementById('form-task').reset();
             document.getElementById('task-jc').value = 20;
             document.getElementById('task-xp').value = 25;
+            document.getElementById('task-note').value = '';
             openModal('modal-task');
             return;
           }
@@ -1918,11 +1975,11 @@
               state.players.jan.xp += 30;
               state.players.jan.jabbelCredits += 10;
               state.players.jan.totalEarnedJc += 10;
-              addTransaction('jan', 10, 'ABC-Date: ' + letter, 'ABC-Date', '🎲');
+              addTransaction('jan', 10, 'ABC-Date: ' + letter, 'ABC-Dates', '🎲');
               state.players.sabine.xp += 30;
               state.players.sabine.jabbelCredits += 10;
               state.players.sabine.totalEarnedJc += 10;
-              addTransaction('sabine', 10, 'ABC-Date: ' + letter, 'ABC-Date', '🎲');
+              addTransaction('sabine', 10, 'ABC-Date: ' + letter, 'ABC-Dates', '🎲');
               launchConfetti();
               checkAchievements();
               showToast('ABC-Date ' + letter + ' erledigt! Beide +30 XP & +10 JC', 'gold');
@@ -1965,7 +2022,7 @@
             if (wasOverdue) p.overdueRescued = (p.overdueRescued || 0) + 1;
             if (!p.catDone) p.catDone = {};
             p.catDone[t.category] = (p.catDone[t.category] || 0) + 1;
-            var cat = CATEGORIES[t.category] || CATEGORIES.wohnung;
+            var cat = CATEGORIES[t.category] || CATEGORIES.wohnzimmer;
             addTransaction(p.id, t.jc, t.title, cat.label, cat.emoji);
             launchConfetti();
             showToast(getLevel(p.xp) > oldLvl ? '🎉 Level Up! +' + t.jc + ' JC' : '+' + t.jc + ' JC für ' + p.name, 'sage');
@@ -1989,6 +2046,7 @@
             document.getElementById('task-pinned-for').value = et.pinnedFor || 'none';
             document.getElementById('task-jc').value = et.jc;
             document.getElementById('task-xp').value = et.xp;
+            document.getElementById('task-note').value = et.note || '';
             openModal('modal-task');
             return;
           }
@@ -2089,12 +2147,12 @@
           }
         });
 
-        // Periodischer Sync alle 12s (nur wenn Tab sichtbar) + bei Fenster-Fokus
+        // Hintergrund-Sync alle 15 Sekunden + bei Fenster-Fokus
         setInterval(function () {
           if (document.visibilityState === 'visible' && !syncStatus.isSaving) {
             pullOrInitFromSupabase({ roomCode: state.roomCode, force: false, keepRemoteUi: false, renderAfter: true, notify: false });
           }
-        }, 12000);
+        }, 15000);
 
         window.addEventListener('focus', function () {
           if (!syncStatus.isSaving) {
