@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jabine – Jan &amp; Sabine</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            cream: '#FAF7F2',
+            sand: '#F2ECE1',
+            coral: { 50: '#FFF1EE', 100: '#FFE0D9', 500: '#E06D53', 600: '#C9563C' },
+            rose: { 50: '#FFF0F3', 100: '#FFDFE6', 500: '#D95D78', 600: '#BE4560' },
+            sage: { 50: '#F1F7F3', 100: '#DFEDE4', 500: '#4F8A65', 600: '#3D7050' },
+            jan: { 50: '#EFF6FF', 100: '#DBEAFE', 500: '#2563EB', 600: '#1D4ED8' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1E293B;
+      -webkit-tap-highlight-color: transparent;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    html.dark body {
+      background-color: #0F172A;
+      color: #F1F5F9;
+    }
+    .glass-bar {
+      background: rgba(250, 247, 242, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+    html.dark .glass-bar {
+      background: rgba(15, 23, 42, 0.92);
+    }
+    .bar-fill {
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(8px) scale(0.98); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-pop { animation: popIn 0.22s ease-out forwards; }
+    @keyframes slotBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .slot-rolling { animation: slotBounce 0.14s ease-in-out infinite; }
+    @keyframes luxShimmer {
+      0% { transform: translateX(-160%) skewX(-20deg); opacity: 0; }
+      25% { opacity: 0.72; }
+      55% { transform: translateX(180%) skewX(-20deg); opacity: 0; }
+      100% { transform: translateX(180%) skewX(-20deg); opacity: 0; }
+    }
+    .jc-coin-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 2px 10px rgba(161, 120, 48, 0.30), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+    }
+    .jc-coin-wrap::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 252, 240, 0.85), transparent);
+      transform: translateX(-160%) skewX(-20deg);
+      animation: luxShimmer 3.8s infinite ease-in-out;
+      pointer-events: none;
+    }
+    .jc-wallet-pill {
+      background: linear-gradient(135deg, #FFFDF7 0%, #FDF6E3 100%);
+      border: 1px solid rgba(202, 162, 82, 0.55);
+      box-shadow: 0 3px 12px rgba(161, 120, 48, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    html.dark .jc-wallet-pill {
+      background: linear-gradient(135deg, rgba(66, 52, 28, 0.85) 0%, rgba(44, 34, 22, 0.90) 100%);
+      border-color: rgba(230, 198, 128, 0.45);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    }
+    .jc-wallet-pill:hover { transform: translateY(-1px) scale(1.02); }
+    .jc-wallet-pill:active { transform: translateY(0) scale(0.98); }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 100;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen pb-24">
+
+  <!-- Konfetti-Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Toast-Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[95] flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- Kompakter Sticky Header (OHNE Level & XP-Balken) -->
+  <header class="sticky top-0 z-40 glass-bar border-b border-stone-200/80 dark:border-slate-800">
+    <div class="max-w-lg mx-auto px-3 py-2.5 flex items-center justify-between gap-2">
+      <!-- Links: Jabine + KW-Datumsbereich -->
+      <div class="flex items-center gap-2 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-coral-500 to-rose-500 flex items-center justify-center text-white shadow-sm shrink-0">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="text-sm font-black tracking-tight text-slate-800 dark:text-white leading-none">Jabine</span>
+          </div>
+          <span id="header-kw-badge" class="block mt-1 text-[10px] font-bold text-slate-500 dark:text-slate-400 truncate max-w-[140px]">KW</span>
+        </div>
+      </div>
+
+      <!-- Mitte: Kompakter Spieler-Umschalter -->
+      <div class="flex items-center bg-sand dark:bg-slate-800 p-0.5 rounded-xl border border-stone-200/80 dark:border-slate-700 shrink-0" role="group" aria-label="Spieler wechseln">
+        <button id="btn-player-jan" type="button" data-player="jan" class="player-switch-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition-all">Jan</button>
+        <button id="btn-player-sabine" type="button" data-player="sabine" class="player-switch-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold transition-all">Sabine</button>
+      </div>
+
+      <!-- Rechts: Luxus-Münz-Konto-Pille + Einstellungen -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-open-wallet" type="button" class="jc-wallet-pill flex items-center gap-1.5 pl-1 pr-2.5 py-1 rounded-full cursor-pointer" aria-label="Jabbel-Konto öffnen">
+          <span id="header-jc-coin"></span>
+          <span id="header-jc-balance" class="text-xs font-black text-amber-950 dark:text-amber-200 tabular-nums whitespace-nowrap">0 JC</span>
+        </button>
+        <button id="btn-open-settings" type="button" class="w-8 h-8 rounded-full bg-white dark:bg-slate-800 border border-stone-200/80 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-sand dark:hover:bg-slate-700 transition-colors" aria-label="Einstellungen öffnen" title="Einstellungen">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hauptinhalt -->
+  <main class="max-w-lg mx-auto px-3.5 pt-3.5">
+    <section id="tab-view" class="animate-pop"></section>
+  </main>
+
+  <!-- Feste Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 glass-bar border-t border-stone-200/80 dark:border-slate-800">
+    <div class="max-w-lg mx-auto px-1.5 py-2 grid grid-cols-5 gap-1">
+      <button type="button" data-tab="tasks" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition-all">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span class="text-[10px] font-bold">Aufgaben</span>
+      </button>
+      <button type="button" data-tab="abc" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition-all">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg>
+        <span class="text-[10px] font-bold">ABC-Date</span>
+      </button>
+      <button type="button" data-tab="shop" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition-all">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
+        <span class="text-[10px] font-bold">Shop</span>
+      </button>
+      <button type="button" data-tab="achievements" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition-all">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55-.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span class="text-[10px] font-bold">Erfolge</span>
+      </button>
+      <button type="button" data-tab="stats" class="nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl transition-all">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>
+        <span class="text-[10px] font-bold">Statistik</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Aufgabe erstellen / bearbeiten -->
+  <div id="modal-task" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 shadow-2xl border border-stone-100 dark:border-slate-800 animate-pop max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-task-title" class="text-lg font-black text-slate-800 dark:text-white">Neue Aufgabe</h3>
+        <button type="button" data-close-modal="modal-task" class="w-8 h-8 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <form id="form-task" class="space-y-3.5">
+        <input type="hidden" id="task-edit-id" value="" />
+        <div>
+          <label for="task-title" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Titel der Aufgabe</label>
+          <input id="task-title" type="text" required placeholder="z.B. Balkon fegen" class="w-full px-3.5 py-2.5 rounded-xl bg-cream dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-coral-500/40" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="task-category" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Raum-Kategorie</label>
+            <select id="task-category" class="w-full px-3 py-2.5 rounded-xl bg-cream dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-coral-500/40">
+              <option value="kueche">🍳 Küche</option>
+              <option value="badezimmer">🚿 Badezimmer</option>
+              <option value="wohnung">🏠 Gesamte Wohnung</option>
+              <option value="waesche">🛏️ Schlafzimmer &amp; Wäsche</option>
+              <option value="orga">🛒 Besorgungen &amp; Orga</option>
+              <option value="paarzeit">💝 Paarzeit &amp; Extras</option>
+            </select>
+          </div>
+          <div>
+            <label for="task-pinned-for" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Anpinnen für</label>
+            <select id="task-pinned-for" class="w-full px-3 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-xs font-bold text-amber-900 dark:text-amber-200 focus:outline-none">
+              <option value="none">Nicht angepinnt</option>
+              <option value="jan">📌 Für Jan</option>
+              <option value="sabine">📌 Für Sabine</option>
+              <option value="both">📌 Für Beide</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="task-jc" class="block text-xs font-bold text-amber-700 dark:text-amber-300 mb-1">Jabbel Coins (JC)</label>
+            <input id="task-jc" type="number" min="1" max="500" value="20" required class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-sm font-bold text-amber-900 dark:text-amber-200 focus:outline-none" />
+          </div>
+          <div>
+            <label for="task-xp" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">XP (Statistik)</label>
+            <input id="task-xp" type="number" min="5" max="500" step="5" value="25" required class="w-full px-3.5 py-2.5 rounded-xl bg-cream dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-sm font-semibold text-slate-800 dark:text-white focus:outline-none" />
+          </div>
+        </div>
+        <button type="submit" id="modal-task-submit" class="w-full py-3 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white font-extrabold text-sm shadow-sm transition-colors">
+          Aufgabe speichern
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Belohnung erstellen / bearbeiten -->
+  <div id="modal-reward" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 shadow-2xl border border-stone-100 dark:border-slate-800 animate-pop max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="modal-reward-title" class="text-lg font-black text-slate-800 dark:text-white">Neue Belohnung</h3>
+        <button type="button" data-close-modal="modal-reward" class="w-8 h-8 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <form id="form-reward" class="space-y-3.5">
+        <input type="hidden" id="reward-edit-id" value="" />
+        <div>
+          <label for="reward-title" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Titel</label>
+          <input id="reward-title" type="text" required placeholder="z.B. Zusammen Eis essen gehen" class="w-full px-3.5 py-2.5 rounded-xl bg-cream dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500/40" />
+        </div>
+        <div>
+          <label for="reward-category" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Kategorie</label>
+          <select id="reward-category" class="w-full px-3 py-2.5 rounded-xl bg-cream dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none">
+            <option value="Alltag & Entlastung">🧹 Alltag &amp; Entlastung</option>
+            <option value="Wellness & Verwöhnen">💆 Wellness &amp; Verwöhnen</option>
+            <option value="Genuss & Essen">🍝 Genuss &amp; Essen</option>
+            <option value="Zeit zu zweit">💕 Zeit zu zweit</option>
+            <option value="Ausflug & Highlight">✨ Ausflug &amp; Highlight</option>
+          </select>
+        </div>
+        <div>
+          <label for="reward-desc" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Beschreibung</label>
+          <input id="reward-desc" type="text" placeholder="Kurze Erklärung" class="w-full px-3.5 py-2.5 rounded-xl bg-cream dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-sm text-slate-800 dark:text-white focus:outline-none" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="reward-cost" class="block text-xs font-bold text-amber-700 dark:text-amber-300 mb-1">Preis (JC)</label>
+            <input id="reward-cost" type="number" min="10" max="2000" step="5" value="120" required class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-sm font-bold text-amber-900 dark:text-amber-200 focus:outline-none" />
+          </div>
+          <div>
+            <label for="reward-icon" class="block text-xs font-bold text-slate-600 dark:text-slate-300 mb-1">Emoji</label>
+            <input id="reward-icon" type="text" value="🎁" maxlength="4" class="w-full px-3.5 py-2.5 rounded-xl bg-cream dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-sm text-center text-slate-800 dark:text-white focus:outline-none" />
+          </div>
+        </div>
+        <button type="submit" id="modal-reward-submit" class="w-full py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-sm shadow-sm transition-colors">
+          Belohnung speichern
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Löschen bestätigen (generisch für Aufgaben & Belohnungen) -->
+  <div id="modal-confirm-delete" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-stone-100 dark:border-slate-800 animate-pop text-center space-y-4">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-500 flex items-center justify-center text-2xl">🗑️</div>
+      <div>
+        <h3 id="confirm-delete-title" class="text-lg font-black text-slate-800 dark:text-white">Wirklich löschen?</h3>
+        <p id="confirm-delete-desc" class="text-xs text-slate-500 dark:text-slate-400 mt-1">Dieser Eintrag wird dauerhaft entfernt.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" data-close-modal="modal-confirm-delete" class="py-2.5 rounded-2xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm">Abbrechen</button>
+        <button type="button" id="btn-confirm-delete-exec" class="py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm">Löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Jabbel-Konto -->
+  <div id="modal-wallet" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl p-5 shadow-2xl border border-stone-100 dark:border-slate-800 animate-pop max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between gap-3 mb-4 shrink-0">
+        <div class="flex items-center gap-2.5">
+          <span id="wallet-modal-coin"></span>
+          <div>
+            <h3 id="wallet-modal-title" class="text-lg font-black text-slate-800 dark:text-white leading-tight">Jabbel-Konto</h3>
+            <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Einnahmen &amp; Ausgaben im Überblick</p>
+          </div>
+        </div>
+        <button type="button" data-close-modal="modal-wallet" class="w-8 h-8 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="wallet-kpis" class="grid grid-cols-3 gap-2 mb-4 shrink-0"></div>
+      <div id="wallet-filters" class="flex items-center gap-1.5 mb-3 shrink-0">
+        <button type="button" data-wallet-filter="all" class="wallet-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition-all">Alle</button>
+        <button type="button" data-wallet-filter="in" class="wallet-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition-all">Einnahmen (+)</button>
+        <button type="button" data-wallet-filter="out" class="wallet-filter-btn px-3 py-1.5 rounded-full text-xs font-bold transition-all">Ausgaben (-)</button>
+      </div>
+      <div id="wallet-tx-list" class="space-y-2 overflow-y-auto pr-1 flex-1 min-h-[150px] max-h-[42vh]"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Einstellungen -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-3xl p-5 shadow-2xl border border-stone-100 dark:border-slate-800 animate-pop max-h-[92vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-slate-800 dark:text-white">Einstellungen</h3>
+        <button type="button" data-close-modal="modal-settings" class="w-8 h-8 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Toggles -->
+      <div class="space-y-3 bg-cream dark:bg-slate-800/70 rounded-2xl p-3.5 border border-stone-200/70 dark:border-slate-700">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-slate-800 dark:text-white">Dark Mode</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Helles oder dunkles Design</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="toggle-dark-mode" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-stone-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-coral-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+        <div class="h-px bg-stone-200/70 dark:bg-slate-700"></div>
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-slate-800 dark:text-white">Auto-Wochenwechsel (Mo–So)</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Wechselt beim Öffnen in neuer KW</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="toggle-auto-week" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-stone-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-amber-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+        <div class="h-px bg-stone-200/70 dark:bg-slate-700"></div>
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-bold text-slate-800 dark:text-white">Konfetti-Animationen</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400">Beim Erledigen &amp; Einlösen feiern</div>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input id="toggle-confetti" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-stone-300 dark:bg-slate-700 rounded-full peer peer-checked:bg-sage-500 after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Wochenwechsel manuell -->
+      <button type="button" id="btn-settings-new-week" class="w-full py-2.5 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-800/60 text-xs font-extrabold">
+        📅 Neue Woche jetzt starten
+      </button>
+
+      <!-- Haushalts-Raum-Code -->
+      <div class="bg-cream dark:bg-slate-800/70 rounded-2xl p-3.5 border border-stone-200/70 dark:border-slate-700 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-800 dark:text-white">Haushalts-Raum-Code</span>
+          <span id="settings-room-code" class="px-2.5 py-0.5 rounded-lg bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-[11px] font-black tracking-wider text-coral-600 dark:text-coral-400">JABINE-HOME</span>
+        </div>
+        <p class="text-[10px] text-slate-500 dark:text-slate-400">Vorbereitet für spätere Cloud-Sync-Anbindung (z. B. Supabase/Firebase), damit ihr beide live denselben Stand seht.</p>
+      </div>
+
+      <!-- JSON-Backup Export & Import -->
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="btn-export-json" class="py-2.5 rounded-2xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">
+          ⬇ Backup Export
+        </button>
+        <button type="button" id="btn-import-json" class="py-2.5 rounded-2xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">
+          ⬆ Backup Import
+        </button>
+        <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+
+      <!-- Alles zurücksetzen -->
+      <button type="button" id="btn-settings-reset" class="w-full py-2.5 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 border border-rose-200 dark:border-rose-800/60 text-xs font-extrabold">
+        ⚠️ Alles zurücksetzen
+      </button>
+    </div>
+  </div>
+
+  <!-- Modal: Neue Woche starten -->
+  <div id="modal-new-week" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-stone-100 dark:border-slate-800 animate-pop text-center space-y-4">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-600 dark:text-amber-300 flex items-center justify-center text-2xl">📅</div>
+      <div>
+        <h3 class="text-lg font-black text-slate-800 dark:text-white">Neue Woche starten?</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 leading-relaxed">
+          XP, Level, Jabbel Coins, Gutscheine, Erfolge &amp; ABC-Dates <strong>bleiben erhalten</strong>.
+          Angepinnte, offene Aufgaben werden mit dem Badge <em>„Letzte Woche nicht geschafft“</em> übernommen.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" data-close-modal="modal-new-week" class="py-2.5 rounded-2xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm">Abbrechen</button>
+        <button type="button" id="btn-confirm-new-week" class="py-2.5 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white font-bold text-sm">Starten</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Reset bestätigen -->
+  <div id="modal-reset" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 shadow-2xl border border-stone-100 dark:border-slate-800 animate-pop text-center space-y-4">
+      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-500 flex items-center justify-center text-2xl">⚠️</div>
+      <div>
+        <h3 class="text-lg font-black text-slate-800 dark:text-white">Alle Daten zurücksetzen?</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">XP, Jabbel Coins, Aufgaben, Gutscheine, Erfolge und ABC-Dates werden auf den Startzustand gesetzt.</p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" data-close-modal="modal-reset" class="py-2.5 rounded-2xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-sm">Abbrechen</button>
+        <button type="button" id="btn-confirm-reset" class="py-2.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-bold text-sm">Zurücksetzen</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'jabine_lux_v1';
+      var XP_PER_LEVEL = 120;
+      var ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+      var coinUid = 0;
+
+      // =========================================================
+      // EDLE LUXUS-CHAMPAGNER-MÜNZE (EINDEUTIGE GRADIENT-IDS)
+      // =========================================================
+      function renderJabbelCoin(sizeClass) {
+        coinUid += 1;
+        var uid = coinUid;
+        var cls = sizeClass || 'w-6 h-6';
+        return (
+          '<span class="jc-coin-wrap ' + cls + '" aria-hidden="true">' +
+            '<svg class="w-full h-full" viewBox="0 0 64 64" fill="none">' +
+              '<defs>' +
+                '<linearGradient id="luxRim_' + uid + '" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">' +
+                  '<stop offset="0%" stop-color="#FFFDF2"/>' +
+                  '<stop offset="30%" stop-color="#E7C67A"/>' +
+                  '<stop offset="65%" stop-color="#9A722B"/>' +
+                  '<stop offset="100%" stop-color="#F1D99B"/>' +
+                '</linearGradient>' +
+                '<radialGradient id="luxFace_' + uid + '" cx="34%" cy="28%" r="72%">' +
+                  '<stop offset="0%" stop-color="#FFFDF6"/>' +
+                  '<stop offset="45%" stop-color="#F1DCA2"/>' +
+                  '<stop offset="100%" stop-color="#B98E3E"/>' +
+                '</radialGradient>' +
+                '<linearGradient id="luxHeart_' + uid + '" x1="22" y1="18" x2="42" y2="46" gradientUnits="userSpaceOnUse">' +
+                  '<stop offset="0%" stop-color="#8C621F"/>' +
+                  '<stop offset="50%" stop-color="#C29642"/>' +
+                  '<stop offset="100%" stop-color="#6B4813"/>' +
+                '</linearGradient>' +
+              '</defs>' +
+              // Außenrand
+              '<circle cx="32" cy="32" r="30.5" fill="url(#luxRim_' + uid + ')"/>' +
+              // Fein geriffelter Münzrand
+              '<circle cx="32" cy="32" r="28" stroke="#FFF8DE" stroke-opacity="0.65" stroke-width="1.2" stroke-dasharray="1.8 2.2"/>' +
+              // Münzfläche
+              '<circle cx="32" cy="32" r="24.5" fill="url(#luxFace_' + uid + ')"/>' +
+              // Eingravierter doppelter Innenring
+              '<circle cx="32" cy="32" r="21.5" stroke="#8C621F" stroke-opacity="0.48" stroke-width="1"/>' +
+              '<circle cx="32" cy="32" r="19" stroke="#FFFDF5" stroke-opacity="0.7" stroke-width="0.8"/>' +
+              // Zentriertes, schlankes Herz-Emblem
+              '<path d="M32 42.6l-1.2-1.1C24 35.4 20 31.8 20 27.2c0-3.4 2.6-6 6-6 2 0 3.9 1 6 2.8 2.1-1.8 4-2.8 6-2.8 3.4 0 6 2.6 6 6 0 4.6-4 8.2-10.8 14.3L32 42.6z" fill="url(#luxHeart_' + uid + ')" stroke="#FFFDF5" stroke-opacity="0.65" stroke-width="0.9"/>' +
+            '</svg>' +
+          '</span>'
+        );
+      }
+
+      // =========================================================
+      // RAUM-KATEGORIEN (6 KATEGORIEN)
+      // =========================================================
+      var CATEGORIES = {
+        kueche: { label: 'Küche', emoji: '🍳', badge: 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-200 dark:border-amber-800/60' },
+        badezimmer: { label: 'Badezimmer', emoji: '🚿', badge: 'bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800/60' },
+        wohnung: { label: 'Gesamte Wohnung', emoji: '🏠', badge: 'bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/60' },
+        waesche: { label: 'Schlafzimmer & Wäsche', emoji: '🛏️', badge: 'bg-violet-50 dark:bg-violet-950/50 text-violet-700 dark:text-violet-300 border-violet-200 dark:border-violet-800/60' },
+        orga: { label: 'Besorgungen & Orga', emoji: '🛒', badge: 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700' },
+        paarzeit: { label: 'Paarzeit & Extras', emoji: '💝', badge: 'bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800/60' }
+      };
+
+      // =========================================================
+      // 36 VORINSTALLIERTE AUFGABEN (5–65 JC)
+      // =========================================================
+      function createDefaultTasks() {
+        return [
+          { id: 't_k1', title: 'Spülmaschine aus- & einräumen', category: 'kueche', jc: 10, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_k2', title: 'Arbeitsflächen & Herd wischen', category: 'kueche', jc: 15, xp: 20, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_k3', title: 'Kühlschrank ausmisten & reinigen', category: 'kueche', jc: 45, xp: 55, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_k4', title: 'Müll & Biomüll rausbringen', category: 'kueche', jc: 8, xp: 10, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_k5', title: 'Backofen gründlich sauber machen', category: 'kueche', jc: 55, xp: 65, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_k6', title: 'Kaffeemaschine / Wasserkocher entkalken', category: 'kueche', jc: 18, xp: 25, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+
+          { id: 't_b1', title: 'Waschbecken & Spiegel putzen', category: 'badezimmer', jc: 10, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_b2', title: 'Toilette gründlich reinigen', category: 'badezimmer', jc: 20, xp: 25, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_b3', title: 'Dusche / Badewanne schrubben', category: 'badezimmer', jc: 40, xp: 50, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_b4', title: 'Handtücher wechseln', category: 'badezimmer', jc: 8, xp: 10, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_b5', title: 'Badboden saugen & wischen', category: 'badezimmer', jc: 22, xp: 30, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_b6', title: 'Abflüsse reinigen & nachfüllen', category: 'badezimmer', jc: 12, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+
+          { id: 't_w1', title: 'Komplette Wohnung staubsaugen', category: 'wohnung', jc: 30, xp: 35, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_w2', title: 'Böden feucht wischen', category: 'wohnung', jc: 45, xp: 55, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_w3', title: 'Staubwischen in allen Zimmern', category: 'wohnung', jc: 25, xp: 30, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_w4', title: 'Fenster putzen', category: 'wohnung', jc: 60, xp: 75, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_w5', title: 'Pflanzen gießen & pflegen', category: 'wohnung', jc: 10, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_w6', title: 'Flur & Schuhe aufräumen', category: 'wohnung', jc: 12, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+
+          { id: 't_s1', title: 'Bett frisch beziehen', category: 'waesche', jc: 20, xp: 25, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_s2', title: 'Eine Ladung Wäsche waschen & aufhängen', category: 'waesche', jc: 18, xp: 25, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_s3', title: 'Wäsche abhängen & zusammenlegen', category: 'waesche', jc: 22, xp: 25, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_s4', title: 'Kleiderschrank kurz ordnen', category: 'waesche', jc: 25, xp: 30, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_s5', title: 'Nachttische aufräumen & abwischen', category: 'waesche', jc: 8, xp: 10, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_s6', title: 'Hemden / Blusen bügeln', category: 'waesche', jc: 30, xp: 35, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+
+          { id: 't_o1', title: 'Wocheneinkauf planen & erledigen', category: 'orga', jc: 45, xp: 55, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_o2', title: 'Pfandflaschen wegbringen', category: 'orga', jc: 12, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_o3', title: 'Altglas / Altpapier entsorgen', category: 'orga', jc: 10, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_o4', title: 'Post abheften & Rechnungen klären', category: 'orga', jc: 25, xp: 30, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_o5', title: 'Pakete zur Post bringen / abholen', category: 'orga', jc: 15, xp: 20, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_o6', title: 'Kleine Besorgung (Apotheke/Drogerie)', category: 'orga', jc: 12, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+
+          { id: 't_p1', title: 'Überraschungs-Kaffee oder Tee bringen', category: 'paarzeit', jc: 6, xp: 10, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_p2', title: 'Abendessen für beide kochen', category: 'paarzeit', jc: 30, xp: 40, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_p3', title: '15 Min. Schulter- oder Rückenmassage', category: 'paarzeit', jc: 25, xp: 30, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_p4', title: 'Gemeinsamen Spaziergang vorschlagen', category: 'paarzeit', jc: 12, xp: 15, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_p5', title: 'Kleine süße Notiz verstecken', category: 'paarzeit', jc: 8, xp: 12, pinnedFor: 'none', overdue: false, done: false, doneBy: null },
+          { id: 't_p6', title: 'Nächstes Date komplett organisieren', category: 'paarzeit', jc: 50, xp: 60, pinnedFor: 'none', overdue: false, done: false, doneBy: null }
+        ];
+      }
+
+      // =========================================================
+      // 22 BELOHNUNGEN IM SHOP (60–650 JC)
+      // =========================================================
+      function createDefaultRewards() {
+        return [
+          { id: 'r_1', title: 'Kaffee & Snack ans Bett', category: 'Genuss & Essen', desc: 'Einmal morgens verwöhnen lassen', cost: 60, icon: '☕' },
+          { id: 'r_2', title: '1x Müll rausbringen abgeben', category: 'Alltag & Entlastung', desc: 'Du darfst heute komplett passen', cost: 65, icon: '🗑️' },
+          { id: 'r_3', title: '10 Min. Kopfmassage', category: 'Wellness & Verwöhnen', desc: 'Einfach Augen zu und entspannen', cost: 75, icon: '💆' },
+          { id: 'r_4', title: 'Lieblings-Süßigkeit mitbringen', category: 'Genuss & Essen', desc: 'Kleine Überraschung vom Einkaufen', cost: 80, icon: '🍫' },
+          { id: 'r_5', title: 'Handyfreier Kuschelabend', category: 'Zeit zu zweit', desc: 'Beide Handys lautlos in den Flur', cost: 90, icon: '📱' },
+          { id: 'r_6', title: '1x ohne Meckern Serie mitgucken', category: 'Zeit zu zweit', desc: 'Freie Serien- & Filmwahl für dich', cost: 95, icon: '📺' },
+          { id: 'r_7', title: '1x Spülmaschine abgeben', category: 'Alltag & Entlastung', desc: 'Der andere übernimmt komplett', cost: 110, icon: '🍽️' },
+          { id: 'r_8', title: 'Cocktail-Abend daheim', category: 'Genuss & Essen', desc: 'Drinks mixen & Musik aufdrehen', cost: 130, icon: '🍹' },
+          { id: 'r_9', title: 'Eis essen nach Wahl', category: 'Genuss & Essen', desc: 'Ausflug zur Lieblingseisdiele', cost: 140, icon: '🍦' },
+          { id: 'r_10', title: 'Frühstück ans Bett', category: 'Genuss & Essen', desc: 'Mit Brötchen, Obst & allem drum und dran', cost: 150, icon: '🥐' },
+          { id: 'r_11', title: '30 Min. Rückenmassage', category: 'Wellness & Verwöhnen', desc: 'Ganz in Ruhe mit Öl & Musik', cost: 170, icon: '🕯️' },
+          { id: 'r_12', title: 'Kochabend nach Wahl', category: 'Genuss & Essen', desc: 'Du wünschst, der andere kocht', cost: 185, icon: '🍝' },
+          { id: 'r_13', title: 'Kinoabend mit Popcorn', category: 'Zeit zu zweit', desc: 'Film deiner Wahl inklusive Snacks', cost: 210, icon: '🍿' },
+          { id: 'r_14', title: 'Spieleabend zu zweit', category: 'Zeit zu zweit', desc: 'Mit Snacks & freier Spielwahl', cost: 220, icon: '🎲' },
+          { id: 'r_15', title: 'Einen Abend komplett frei', category: 'Alltag & Entlastung', desc: 'Keine Aufgaben, nur Me-Time', cost: 240, icon: '🛋️' },
+          { id: 'r_16', title: 'Picknick im Grünen', category: 'Ausflug & Highlight', desc: 'Decke & Leckereien werden gepackt', cost: 260, icon: '🧺' },
+          { id: 'r_17', title: 'Sonntags-Brunch auswärts', category: 'Genuss & Essen', desc: 'Zusammen richtig schön schlemmen', cost: 310, icon: '🥞' },
+          { id: 'r_18', title: 'Restaurant-Abend nach Wahl', category: 'Genuss & Essen', desc: 'Schick machen & genießen', cost: 380, icon: '🍷' },
+          { id: 'r_19', title: 'Therme / Wellness-Tag', category: 'Wellness & Verwöhnen', desc: 'Ein Tag nur für Entspannung', cost: 460, icon: '♨️' },
+          { id: 'r_20', title: 'Überraschungs-Date-Abend', category: 'Ausflug & Highlight', desc: 'Komplett geplant vom Partner', cost: 500, icon: '🌹' },
+          { id: 'r_21', title: 'Wochenend-Ausflug', category: 'Ausflug & Highlight', desc: 'Ein ganzer Tag oder Kurztrip', cost: 600, icon: '🚗' },
+          { id: 'r_22', title: 'Großer Wunsch-Gutschein', category: 'Ausflug & Highlight', desc: 'Gemeinsam vereinbartes Highlight', cost: 650, icon: '✨' }
+        ];
+      }
+
+      // =========================================================
+      // 23 ERFOLGE
+      // =========================================================
+      var ACHIEVEMENTS_DEF = [
+        { id: 'a1', title: 'Erster Schritt', desc: '1 Aufgabe erledigen', goal: 1, type: 'player', icon: '🌱', val: function (s, p) { return p.tasksDone; } },
+        { id: 'a2', title: 'Alltags-Starter', desc: '5 Aufgaben erledigen', goal: 5, type: 'player', icon: '⚡', val: function (s, p) { return p.tasksDone; } },
+        { id: 'a3', title: 'Dranbleiber', desc: '15 Aufgaben erledigen', goal: 15, type: 'player', icon: '🔥', val: function (s, p) { return p.tasksDone; } },
+        { id: 'a4', title: 'Haushalts-Maschine', desc: '30 Aufgaben erledigen', goal: 30, type: 'player', icon: '🤖', val: function (s, p) { return p.tasksDone; } },
+        { id: 'a5', title: 'Jabine-Legende', desc: '60 Aufgaben erledigen', goal: 60, type: 'player', icon: '👑', val: function (s, p) { return p.tasksDone; } },
+        { id: 'a6', title: 'Wochen-Sprint', desc: '5 Aufgaben in einer Woche', goal: 5, type: 'player', icon: '🏃', val: function (s, p) { return p.tasksDoneThisWeek || 0; } },
+        { id: 'a7', title: 'Bad-Glanz', desc: '3x Badezimmer erledigt', goal: 3, type: 'player', icon: '🚿', val: function (s, p) { return (p.catDone && p.catDone.badezimmer) || 0; } },
+        { id: 'a8', title: 'Küchen-Chef', desc: '3x Küche erledigt', goal: 3, type: 'player', icon: '🍳', val: function (s, p) { return (p.catDone && p.catDone.kueche) || 0; } },
+        { id: 'a9', title: 'Wohnungs-Profi', desc: '3x Gesamte Wohnung', goal: 3, type: 'player', icon: '🏠', val: function (s, p) { return (p.catDone && p.catDone.wohnung) || 0; } },
+        { id: 'a10', title: 'Wäsche-Wunder', desc: '3x Schlafzimmer & Wäsche', goal: 3, type: 'player', icon: '🧺', val: function (s, p) { return (p.catDone && p.catDone.waesche) || 0; } },
+        { id: 'a11', title: 'Orga-Talent', desc: '3x Besorgungen & Orga', goal: 3, type: 'player', icon: '🛒', val: function (s, p) { return (p.catDone && p.catDone.orga) || 0; } },
+        { id: 'a12', title: 'Herzmensch', desc: '3x Paarzeit & Extras', goal: 3, type: 'player', icon: '💝', val: function (s, p) { return (p.catDone && p.catDone.paarzeit) || 0; } },
+        { id: 'a13', title: 'Prioritäten-Profi', desc: '3 angepinnte Aufgaben erledigt', goal: 3, type: 'player', icon: '📌', val: function (s, p) { return p.pinnedDone || 0; } },
+        { id: 'a14', title: 'Retter in der Not', desc: '1 überfällige Aufgabe gerettet', goal: 1, type: 'player', icon: '🦸', val: function (s, p) { return p.overdueRescued || 0; } },
+        { id: 'a15', title: 'Kreativ-Kopf', desc: '1 eigene Aufgabe erstellt', goal: 1, type: 'player', icon: '✍️', val: function (s, p) { return p.tasksCreated || 0; } },
+        { id: 'a16', title: 'Sparfuchs', desc: '100 JC insgesamt verdient', goal: 100, type: 'player', icon: '💰', val: function (s, p) { return p.totalEarnedJc || 0; } },
+        { id: 'a17', title: 'Jabbel-Sammler', desc: '500 JC insgesamt verdient', goal: 500, type: 'player', icon: '💎', val: function (s, p) { return p.totalEarnedJc || 0; } },
+        { id: 'a18', title: 'Gönn dir!', desc: '1 Gutschein im Shop gekauft', goal: 1, type: 'player', icon: '🎁', val: function (s, p) { return p.rewardsRedeemed || 0; } },
+        { id: 'a19', title: 'Luxus-Liebhaber', desc: '1 großen Gutschein (400+ JC)', goal: 1, type: 'player', icon: '🌟', val: function (s, p) { return p.bigRewardRedeemed || 0; } },
+        { id: 'a20', title: 'Teamwork', desc: '10 Aufgaben zusammen', goal: 10, type: 'team', icon: '🤝', val: function (s) { return s.players.jan.tasksDone + s.players.sabine.tasksDone; } },
+        { id: 'a21', title: 'Alphabet-Start', desc: '1 ABC-Date erledigt', goal: 1, type: 'team', icon: '🔤', val: function (s) { return s.abcDates.doneLetters.length; } },
+        { id: 'a22', title: 'Date-Entdecker', desc: '5 ABC-Dates erledigt', goal: 5, type: 'team', icon: '🧭', val: function (s) { return s.abcDates.doneLetters.length; } },
+        { id: 'a23', title: 'Alphabet-Meister', desc: '13 ABC-Dates (Halbzeit!)', goal: 13, type: 'team', icon: '🏆', val: function (s) { return s.abcDates.doneLetters.length; } }
+      ];
+
+      // =========================================================
+      // ABC-DATE IDEEN (A–Z, JE 2–3 VORSCHLÄGE)
+      // =========================================================
+      var DEFAULT_ABC_IDEAS = {
+        A: ['Ausflug ins Grüne mit Picknickdecke', 'Abendessen bei Kerzenschein kochen'],
+        B: ['Brettspiel-Abend mit Snacks', 'Botanischen Garten besuchen', 'Bowlen gehen'],
+        C: ['Cocktail-Abend selbst mixen', 'Café-Hopping in der Stadt'],
+        D: ['Dokumentation + Couch-Abend', 'Dessert-Tasting zu Hause'],
+        E: ['Eis essen & spazieren gehen', 'Escape-Room spielen'],
+        F: ['Frühstücks-Date auswärts', 'Foto-Spaziergang bei Sonnenuntergang'],
+        G: ['Gemeinsam backen (Zimtschnecken)', 'Garten- oder Balkonabend mit Lichtern'],
+        H: ['Handyfreier Abend mit Musik', 'Heimkino mit Popcorn & Decken'],
+        I: ['Italienischer Abend (Pasta & Wein)', 'Indoor-Picknick im Wohnzimmer'],
+        J: ['Jazz-Playlist & Drinks', 'Kleines Geschicklichkeits-Duell'],
+        K: ['Kinoabend nach Wahl', 'Kochen mit verbundenen Augen'],
+        L: ['Laternen- oder Nachtspaziergang', 'Lieblingslieder-Quiz machen'],
+        M: ['Massage-Abend zu zweit', 'Museum oder Ausstellung besuchen'],
+        N: ['Nachos & Filme-Marathon', 'Neues Restaurant ausprobieren'],
+        O: ['Obst- & Schokoladenfondue', 'Open-Air-Musik genießen'],
+        P: ['Pizza selbst belegen', 'Puzzle-Abend mit Tee'],
+        Q: ['Quiz-Abend (Trivia-Duell)', 'Quatschen bei heißer Schokolade'],
+        R: ['Radtour mit Zwischenstopp', 'Rezept aus einem fremden Land kochen'],
+        S: ['Sonnenuntergang anschauen', 'Sushi selbst rollen'],
+        T: ['Tapas-Abend zu Hause', 'Therme oder Sauna-Tag'],
+        U: ['Überraschungs-Date für den anderen', 'Unbekanntes Viertel erkunden'],
+        V: ['Foto-Rückblick eurer schönsten Momente', 'Aussichtsturm oder Dachterrasse'],
+        W: ['Waffel-Abend mit Toppings', 'Wein- oder Limo-Tasting'],
+        X: ['XXL-Kuscheldecken-Festung bauen', 'Musik-Challenge ausprobieren'],
+        Y: ['Yoga-Einheit zu zweit', 'YouTube-Kochtutorial nachkochen'],
+        Z: ['Zusammen Bucketlist schreiben', 'Tierpark- oder Zoo-Besuch']
+      };
+
+      // =========================================================
+      // WOCHEN-BERECHNUNG (ISO-KW MO–SO)
+      // =========================================================
+      function formatShortDate(d) {
+        return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.';
+      }
+
+      function buildWeekInfoFromDate(dateObj) {
+        var base = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
+        var utc = new Date(Date.UTC(base.getFullYear(), base.getMonth(), base.getDate()));
+        var dayNum = utc.getUTCDay() || 7;
+        utc.setUTCDate(utc.getUTCDate() + 4 - dayNum);
+        var yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+        var weekNo = Math.ceil((((utc - yearStart) / 86400000) + 1) / 7);
+        var weekYear = utc.getUTCFullYear();
+
+        var monday = new Date(base.getFullYear(), base.getMonth(), base.getDate() - (dayNum - 1));
+        var sunday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 6);
+        var rangeText = formatShortDate(monday) + ' – ' + formatShortDate(sunday) + sunday.getFullYear();
+
+        return {
+          key: weekYear + '-W' + String(weekNo).padStart(2, '0'),
+          year: weekYear,
+          week: weekNo,
+          dateRange: rangeText,
+          label: 'KW ' + weekNo + ' · ' + rangeText
+        };
+      }
+
+      function getCurrentIsoWeek() {
+        return buildWeekInfoFromDate(new Date());
+      }
+
+      function advanceWeekInfo(weekObj) {
+        if (weekObj && weekObj.year && weekObj.week) {
+          var jan4 = new Date(weekObj.year, 0, 4);
+          var jan4Day = jan4.getDay() || 7;
+          var week1Monday = new Date(weekObj.year, 0, 4 - (jan4Day - 1));
+          var nextMonday = new Date(week1Monday.getFullYear(), week1Monday.getMonth(), week1Monday.getDate() + (weekObj.week - 1) * 7 + 7);
+          return buildWeekInfoFromDate(nextMonday);
+        }
+        var now = new Date();
+        return buildWeekInfoFromDate(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7));
+      }
+
+      // =========================================================
+      // STATE & LOCALSTORAGE (MIT TRY/CATCH)
+      // =========================================================
+      function createDefaultState() {
+        return {
+          activePlayer: 'jan',
+          activeTab: 'tasks',
+          currentWeek: getCurrentIsoWeek(),
+          taskFilter: 'all',
+          assignFilter: 'all',
+          taskSearch: '',
+          walletFilter: 'all',
+          householdCode: 'JABINE-HOME',
+          settings: {
+            darkMode: false,
+            autoWeekSwitch: true,
+            confetti: true
+          },
+          players: {
+            jan: { id: 'jan', name: 'Jan', xp: 50, jabbelCredits: 35, totalEarnedJc: 35, totalSpentJc: 0, tasksDone: 0, tasksDoneThisWeek: 0, pinnedDone: 0, overdueRescued: 0, rewardsRedeemed: 0, bigRewardRedeemed: 0, tasksCreated: 0, catDone: {} },
+            sabine: { id: 'sabine', name: 'Sabine', xp: 65, jabbelCredits: 45, totalEarnedJc: 45, totalSpentJc: 0, tasksDone: 0, tasksDoneThisWeek: 0, pinnedDone: 0, overdueRescued: 0, rewardsRedeemed: 0, bigRewardRedeemed: 0, tasksCreated: 0, catDone: {} }
+          },
+          tasks: createDefaultTasks(),
+          rewards: createDefaultRewards(),
+          vouchers: [],
+          unlockedAchievements: [],
+          transactions: [],
+          abcDates: {
+            currentLetter: null,
+            onlyOpen: true,
+            doneLetters: [],
+            customIdeas: {}
+          }
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          var parsed = JSON.parse(raw);
+          var def = createDefaultState();
+          var merged = Object.assign({}, def, parsed);
+          merged.settings = Object.assign({}, def.settings, parsed.settings || {});
+          merged.players = {
+            jan: Object.assign({}, def.players.jan, (parsed.players && parsed.players.jan) || {}),
+            sabine: Object.assign({}, def.players.sabine, (parsed.players && parsed.players.sabine) || {})
+          };
+          merged.abcDates = Object.assign({}, def.abcDates, parsed.abcDates || {});
+          if (!Array.isArray(merged.tasks)) merged.tasks = def.tasks;
+          if (!Array.isArray(merged.rewards)) merged.rewards = def.rewards;
+          if (!Array.isArray(merged.vouchers)) merged.vouchers = [];
+          if (!Array.isArray(merged.unlockedAchievements)) merged.unlockedAchievements = [];
+          if (!Array.isArray(merged.transactions)) merged.transactions = [];
+          if (!merged.currentWeek || !merged.currentWeek.week) merged.currentWeek = getCurrentIsoWeek();
+          return merged;
+        } catch (e) {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {
+          // Storage voll oder deaktiviert
+        }
+      }
+
+      var state = loadState();
+      var abcRolling = false;
+      var pendingDelete = null; // { type: 'task' | 'reward', id: string }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function applyTheme() {
+        if (state.settings.darkMode) document.documentElement.classList.add('dark');
+        else document.documentElement.classList.remove('dark');
+      }
+
+      function showToast(msg, tone) {
+        var box = document.getElementById('toast-container');
+        if (!box) return;
+        var el = document.createElement('div');
+        var cls = 'bg-slate-800 dark:bg-slate-700 text-white';
+        if (tone === 'gold') cls = 'bg-amber-600 text-white';
+        if (tone === 'coral') cls = 'bg-coral-500 text-white';
+        if (tone === 'sage') cls = 'bg-sage-500 text-white';
+        el.className = 'px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold text-center animate-pop ' + cls;
+        el.textContent = msg;
+        box.appendChild(el);
+        setTimeout(function () {
+          el.style.transition = 'opacity 0.25s ease';
+          el.style.opacity = '0';
+          setTimeout(function () {
+            if (el.parentNode) el.parentNode.removeChild(el);
+          }, 260);
+        }, 2800);
+      }
+
+      // =========================================================
+      // KONFETTI (EIGENES HTML5-CANVAS)
+      // =========================================================
+      var confettiList = [];
+      var confettiRaf = null;
+
+      function launchConfetti() {
+        if (!state.settings.confetti) return;
+        var canvas = document.getElementById('confetti-canvas');
+        if (!canvas) return;
+        var ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        var colors = ['#E7C67A', '#E06D53', '#D95D78', '#4F8A65', '#2563EB', '#F59E0B'];
+        for (var i = 0; i < 60; i++) {
+          confettiList.push({
+            x: canvas.width * 0.5 + (Math.random() - 0.5) * 160,
+            y: canvas.height * 0.30,
+            vx: (Math.random() - 0.5) * 11,
+            vy: -Math.random() * 9 - 3,
+            size: Math.random() * 6 + 4,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.25
+          });
+        }
+        if (confettiRaf) return;
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (var i = confettiList.length - 1; i >= 0; i--) {
+            var p = confettiList[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.30;
+            p.rot += p.vrot;
+            p.life -= 0.017;
+            if (p.life <= 0 || p.y > canvas.height + 20) {
+              confettiList.splice(i, 1);
+              continue;
+            }
+            ctx.save();
+            ctx.globalAlpha = p.life;
+            ctx.translate(p.x, p.y);
+            ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+            ctx.restore();
+          }
+          if (confettiList.length > 0) confettiRaf = requestAnimationFrame(tick);
+          else {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            confettiRaf = null;
+          }
+        }
+        confettiRaf = requestAnimationFrame(tick);
+      }
+
+      // =========================================================
+      // HELFER: LEVEL, TRANSAKTIONEN, WOCHENWECHSEL, ERFOLGE
+      // =========================================================
+      function getLevel(xp) { return Math.floor((xp || 0) / XP_PER_LEVEL) + 1; }
+      function getLevelProgress(xp) { return (xp || 0) % XP_PER_LEVEL; }
+      function getLevelTitle(lvl) {
+        if (lvl >= 10) return 'Jabine-Legende';
+        if (lvl >= 7) return 'Traumpaar-Profi';
+        if (lvl >= 5) return 'Alltags-Champion';
+        if (lvl >= 3) return 'Haushalts-Ass';
+        if (lvl >= 2) return 'Teamplayer';
+        return 'Neuling';
+      }
+
+      function addTransaction(playerId, amount, title, categoryLabel, icon) {
+        var d = new Date();
+        var stamp = d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ' · ' + d.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+        state.transactions.unshift({
+          id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+          playerId: playerId,
+          amount: amount,
+          title: title,
+          category: categoryLabel || 'Allgemein',
+          icon: icon || (amount >= 0 ? '💰' : '🎁'),
+          date: stamp
+        });
+        if (state.transactions.length > 250) state.transactions = state.transactions.slice(0, 250);
+      }
+
+      function checkAutoWeekRollover() {
+        if (!state.settings.autoWeekSwitch) return;
+        var realWeek = getCurrentIsoWeek();
+        if (state.currentWeek && state.currentWeek.key && state.currentWeek.key < realWeek.key) {
+          performWeekRollover(realWeek, true);
+        }
+      }
+
+      function performWeekRollover(targetWeekObj, isAuto) {
+        var carried = 0;
+        state.tasks.forEach(function (t) {
+          var isPinned = t.pinnedFor && t.pinnedFor !== 'none';
+          if (isPinned && !t.done) {
+            t.overdue = true;
+            carried++;
+          } else {
+            t.done = false;
+            t.doneBy = null;
+            t.overdue = false;
+            t.pinnedFor = 'none';
+          }
+        });
+        state.players.jan.tasksDoneThisWeek = 0;
+        state.players.sabine.tasksDoneThisWeek = 0;
+        state.currentWeek = targetWeekObj || advanceWeekInfo(state.currentWeek);
+        saveState();
+        if (!isAuto) {
+          closeModal('modal-new-week');
+          closeModal('modal-settings');
+          render();
+          if (carried > 0) showToast('📅 ' + state.currentWeek.label + ' gestartet (' + carried + ' offene übernommen).', 'coral');
+          else {
+            launchConfetti();
+            showToast('🎉 ' + state.currentWeek.label + ' gestartet!', 'sage');
+          }
+        }
+      }
+
+      function checkAchievements() {
+        var p = state.players[state.activePlayer];
+        var any = false;
+        ACHIEVEMENTS_DEF.forEach(function (ach) {
+          var key = ach.type === 'team' ? 'team_' + ach.id : p.id + '_' + ach.id;
+          if (state.unlockedAchievements.indexOf(key) !== -1) return;
+          if (ach.val(state, p) >= ach.goal) {
+            state.unlockedAchievements.push(key);
+            any = true;
+            showToast('🏆 Erfolg: ' + ach.title, 'gold');
+          }
+        });
+        if (any) launchConfetti();
+      }
+
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      // =========================================================
+      // RENDERING: HEADER, NAV, MODALS
+      // =========================================================
+      function renderHeaderAndNav() {
+        var p = state.players[state.activePlayer];
+        document.getElementById('header-kw-badge').textContent = state.currentWeek.label;
+
+        var bJan = document.getElementById('btn-player-jan');
+        var bSab = document.getElementById('btn-player-sabine');
+        bJan.className = state.activePlayer === 'jan'
+          ? 'player-switch-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-jan-500 text-white shadow-xs transition-all'
+          : 'player-switch-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold text-slate-500 dark:text-slate-400 transition-all';
+        bSab.className = state.activePlayer === 'sabine'
+          ? 'player-switch-btn px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-rose-500 text-white shadow-xs transition-all'
+          : 'player-switch-btn px-2.5 py-1 rounded-lg text-[10px] font-semibold text-slate-500 dark:text-slate-400 transition-all';
+
+        document.getElementById('header-jc-coin').innerHTML = renderJabbelCoin('w-6 h-6');
+        document.getElementById('header-jc-balance').textContent = p.jabbelCredits + ' JC';
+
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          var active = btn.getAttribute('data-tab') === state.activeTab;
+          btn.className = active
+            ? 'nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl bg-coral-50 dark:bg-coral-500/20 text-coral-600 dark:text-coral-300 transition-all'
+            : 'nav-btn flex flex-col items-center justify-center gap-0.5 py-1.5 rounded-2xl text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 transition-all';
+        });
+      }
+
+      function renderWalletModal() {
+        var p = state.players[state.activePlayer];
+        document.getElementById('wallet-modal-title').textContent = 'Jabbel-Konto – ' + p.name;
+        document.getElementById('wallet-modal-coin').innerHTML = renderJabbelCoin('w-10 h-10');
+
+        var myTx = state.transactions.filter(function (tx) { return tx.playerId === p.id; });
+        var totalIn = 0;
+        var totalOut = 0;
+        myTx.forEach(function (tx) {
+          if (tx.amount >= 0) totalIn += tx.amount;
+          else totalOut += Math.abs(tx.amount);
+        });
+
+        document.getElementById('wallet-kpis').innerHTML =
+          '<div class="rounded-2xl p-2.5 bg-amber-50 dark:bg-amber-950/40 border border-amber-200/80 dark:border-amber-800/60 text-center">' +
+            '<div class="text-[9px] font-bold text-amber-800 dark:text-amber-300 uppercase">Aktuell</div>' +
+            '<div class="text-sm font-black text-amber-950 dark:text-amber-100 mt-0.5 tabular-nums">' + p.jabbelCredits + ' JC</div>' +
+          '</div>' +
+          '<div class="rounded-2xl p-2.5 bg-sage-50 dark:bg-emerald-950/40 border border-sage-100 dark:border-emerald-800/60 text-center">' +
+            '<div class="text-[9px] font-bold text-sage-600 dark:text-emerald-300 uppercase">Erhalten</div>' +
+            '<div class="text-sm font-black text-sage-600 dark:text-emerald-200 mt-0.5 tabular-nums">+' + totalIn + ' JC</div>' +
+          '</div>' +
+          '<div class="rounded-2xl p-2.5 bg-rose-50 dark:bg-rose-950/40 border border-rose-100 dark:border-rose-800/60 text-center">' +
+            '<div class="text-[9px] font-bold text-rose-600 dark:text-rose-300 uppercase">Ausgegeben</div>' +
+            '<div class="text-sm font-black text-rose-600 dark:text-rose-200 mt-0.5 tabular-nums">-' + totalOut + ' JC</div>' +
+          '</div>';
+
+        document.querySelectorAll('.wallet-filter-btn').forEach(function (btn) {
+          var key = btn.getAttribute('data-wallet-filter');
+          btn.className = key === state.walletFilter
+            ? 'wallet-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-800 dark:bg-white text-white dark:text-slate-900'
+            : 'wallet-filter-btn px-3 py-1.5 rounded-full text-xs font-bold bg-stone-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
+        });
+
+        var filtered = myTx.filter(function (tx) {
+          if (state.walletFilter === 'in') return tx.amount >= 0;
+          if (state.walletFilter === 'out') return tx.amount < 0;
+          return true;
+        });
+
+        var listEl = document.getElementById('wallet-tx-list');
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="bg-cream dark:bg-slate-800/60 rounded-2xl p-6 text-center text-xs text-slate-400 border border-dashed border-stone-200 dark:border-slate-700">Noch keine Buchungen vorhanden.</div>';
+          return;
+        }
+        listEl.innerHTML = filtered.map(function (tx) {
+          var pos = tx.amount >= 0;
+          return '<div class="flex items-center justify-between gap-2 bg-cream/70 dark:bg-slate-800/70 rounded-2xl px-3 py-2.5 border border-stone-100 dark:border-slate-700">' +
+            '<div class="flex items-center gap-2.5 min-w-0">' +
+              '<span class="w-8 h-8 rounded-xl bg-white dark:bg-slate-900 flex items-center justify-center text-sm shrink-0">' + escapeHtml(tx.icon) + '</span>' +
+              '<div class="min-w-0">' +
+                '<div class="text-xs font-bold text-slate-800 dark:text-white truncate">' + escapeHtml(tx.title) + '</div>' +
+                '<div class="text-[10px] text-slate-500 dark:text-slate-400">' + escapeHtml(tx.category) + ' · ' + escapeHtml(tx.date) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<span class="text-xs font-black tabular-nums whitespace-nowrap px-2 py-0.5 rounded-full ' + (pos ? 'bg-sage-50 dark:bg-emerald-950/60 text-sage-600 dark:text-emerald-300' : 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300') + '">' +
+              (pos ? '+' : '') + tx.amount + ' JC' +
+            '</span>' +
+          '</div>';
+        }).join('');
+      }
+
+      // =========================================================
+      // TAB 1: AUFGABEN (STARTSEITE)
+      // =========================================================
+      function getFilteredTasks() {
+        var q = (state.taskSearch || '').trim().toLowerCase();
+        var list = state.tasks.filter(function (t) {
+          if (state.taskFilter !== 'all' && t.category !== state.taskFilter) return false;
+          if (q && t.title.toLowerCase().indexOf(q) === -1) return false;
+          var af = state.assignFilter;
+          if (af === 'jan' && t.pinnedFor !== 'jan' && t.pinnedFor !== 'both') return false;
+          if (af === 'sabine' && t.pinnedFor !== 'sabine' && t.pinnedFor !== 'both') return false;
+          if (af === 'both' && t.pinnedFor !== 'both') return false;
+          if (af === 'overdue' && !t.overdue) return false;
+          return true;
+        });
+        list.sort(function (a, b) {
+          if (a.done !== b.done) return a.done ? 1 : -1;
+          if (Boolean(a.overdue) !== Boolean(b.overdue)) return a.overdue ? -1 : 1;
+          var ap = a.pinnedFor && a.pinnedFor !== 'none';
+          var bp = b.pinnedFor && b.pinnedFor !== 'none';
+          if (ap !== bp) return ap ? -1 : 1;
+          return 0;
+        });
+        return list;
+      }
+
+      function buildTaskListHtml() {
+        var list = getFilteredTasks();
+        if (list.length === 0) {
+          return '<div class="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center border border-dashed border-stone-200 dark:border-slate-700 text-xs text-slate-400">Keine passenden Aufgaben gefunden.</div>';
+        }
+        return list.map(function (t) {
+          var cat = CATEGORIES[t.category] || CATEGORIES.wohnung;
+          var pinned = t.pinnedFor && t.pinnedFor !== 'none';
+          var cardCls = 'bg-white dark:bg-slate-900 border border-stone-200/80 dark:border-slate-800';
+          if (!t.done && t.overdue) cardCls = 'bg-rose-50/70 dark:bg-rose-950/30 border-2 border-rose-400 dark:border-rose-500/80';
+          else if (!t.done && pinned) cardCls = 'bg-amber-50/60 dark:bg-amber-950/25 border-2 border-amber-300 dark:border-amber-500/70';
+
+          var pinBadge = '';
+          if (!t.done && t.pinnedFor === 'jan') pinBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-jan-50 dark:bg-blue-950/60 text-jan-600 dark:text-blue-300">📌 Jan</span>';
+          if (!t.done && t.pinnedFor === 'sabine') pinBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300">📌 Sabine</span>';
+          if (!t.done && t.pinnedFor === 'both') pinBadge = '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200">📌 Beide</span>';
+
+          return '<div class="rounded-2xl p-3.5 space-y-2.5 shadow-xs ' + cardCls + '">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="min-w-0">' +
+                '<div class="flex items-center gap-1.5 flex-wrap">' +
+                  (t.overdue && !t.done ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-black bg-rose-500 text-white">⚠️ Letzte Woche nicht geschafft</span>' : '') +
+                  pinBadge +
+                  '<h4 class="text-sm font-bold ' + (t.done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-white') + '">' + escapeHtml(t.title) + '</h4>' +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-1.5 mt-2">' +
+                  '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ' + cat.badge + '">' + cat.emoji + ' ' + escapeHtml(cat.label) + '</span>' +
+                  '<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-50 dark:bg-amber-950/50 text-amber-900 dark:text-amber-200 border border-amber-200/80 dark:border-amber-800/60">' + renderJabbelCoin('w-3.5 h-3.5') + '+' + t.jc + ' JC</span>' +
+                  (t.done && t.doneBy ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sage-50 dark:bg-emerald-950/50 text-sage-600 dark:text-emerald-300">✓ ' + escapeHtml(state.players[t.doneBy].name) + '</span>' : '') +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1 shrink-0">' +
+                (t.done
+                  ? '<button type="button" data-action="reopen-task" data-id="' + escapeHtml(t.id) + '" class="px-2.5 py-2 rounded-xl bg-stone-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-bold">↺</button>'
+                  : '<button type="button" data-action="complete-task" data-id="' + escapeHtml(t.id) + '" class="px-3 py-2 rounded-xl bg-sage-500 hover:bg-sage-600 text-white text-xs font-extrabold">✓</button>') +
+                '<button type="button" data-action="edit-task" data-id="' + escapeHtml(t.id) + '" class="p-2 rounded-xl bg-stone-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs" title="Bearbeiten">✏️</button>' +
+                '<button type="button" data-action="ask-delete-task" data-id="' + escapeHtml(t.id) + '" class="p-2 rounded-xl bg-stone-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-rose-500 text-xs" title="Löschen">🗑️</button>' +
+              '</div>' +
+            '</div>' +
+            (!t.done
+              ? '<div class="flex items-center gap-1.5 flex-wrap pt-2 border-t border-stone-200/60 dark:border-slate-800">' +
+                  '<span class="text-[10px] font-bold text-slate-400">Pin:</span>' +
+                  '<button type="button" data-action="pin-for" data-id="' + escapeHtml(t.id) + '" data-target="jan" class="px-2 py-1 rounded-lg text-[10px] font-bold border ' + (t.pinnedFor === 'jan' ? 'bg-jan-500 text-white border-jan-500' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-stone-200 dark:border-slate-700') + '">Jan</button>' +
+                  '<button type="button" data-action="pin-for" data-id="' + escapeHtml(t.id) + '" data-target="sabine" class="px-2 py-1 rounded-lg text-[10px] font-bold border ' + (t.pinnedFor === 'sabine' ? 'bg-rose-500 text-white border-rose-500' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-stone-200 dark:border-slate-700') + '">Sabine</button>' +
+                  '<button type="button" data-action="pin-for" data-id="' + escapeHtml(t.id) + '" data-target="both" class="px-2 py-1 rounded-lg text-[10px] font-bold border ' + (t.pinnedFor === 'both' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-stone-200 dark:border-slate-700') + '">Beide</button>' +
+                '</div>'
+              : '') +
+          '</div>';
+        }).join('');
+      }
+
+      function renderTasksTab() {
+        var overdueCount = state.tasks.filter(function (t) { return t.overdue && !t.done; }).length;
+        var assignPills = [
+          { key: 'all', label: 'Alle' },
+          { key: 'jan', label: 'Für Jan' },
+          { key: 'sabine', label: 'Für Sabine' },
+          { key: 'both', label: 'Beide' },
+          { key: 'overdue', label: 'Überfällig' + (overdueCount ? ' (' + overdueCount + ')' : '') }
+        ].map(function (p) {
+          var active = state.assignFilter === p.key;
+          return '<button type="button" data-assign-filter="' + p.key + '" class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap ' + (active ? 'bg-slate-800 dark:bg-white text-white dark:text-slate-900' : 'bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300') + '">' + escapeHtml(p.label) + '</button>';
+        }).join('');
+
+        var catPills = '<button type="button" data-task-filter="all" class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap ' + (state.taskFilter === 'all' ? 'bg-coral-500 text-white' : 'bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300') + '">Alle Räume</button>';
+        Object.keys(CATEGORIES).forEach(function (k) {
+          var c = CATEGORIES[k];
+          var active = state.taskFilter === k;
+          catPills += '<button type="button" data-task-filter="' + k + '" class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap ' + (active ? 'bg-coral-500 text-white' : 'bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-slate-600 dark:text-slate-300') + '">' + c.emoji + ' ' + escapeHtml(c.label) + '</button>';
+        });
+
+        return '<div class="space-y-3">' +
+          '<div class="flex items-center gap-2">' +
+            '<input id="input-task-search" type="search" value="' + escapeHtml(state.taskSearch) + '" placeholder="Aufgabe suchen..." class="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl bg-white dark:bg-slate-900 border border-stone-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-coral-500/30" />' +
+            '<button type="button" id="btn-open-new-task" class="px-3.5 py-2.5 rounded-2xl bg-coral-500 hover:bg-coral-600 text-white text-xs font-extrabold shadow-sm whitespace-nowrap">+ Neue Aufgabe</button>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">' + assignPills + '</div>' +
+          '<div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">' + catPills + '</div>' +
+          '<div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 px-1">' +
+            '<span>' + escapeHtml(state.currentWeek.label) + '</span>' +
+            '<button type="button" id="btn-link-new-week" class="font-bold text-coral-600 dark:text-coral-400 hover:underline">Neue Woche starten</button>' +
+          '</div>' +
+          '<div id="task-list" class="space-y-2.5">' + buildTaskListHtml() + '</div>' +
+        '</div>';
+      }
+
+      // =========================================================
+      // TAB 2: ABC-DATE GENERATOR (+30 XP & +10 JC FÜR BEIDE)
+      // =========================================================
+      function renderAbcTab() {
+        var letter = state.abcDates.currentLetter;
+        var doneList = state.abcDates.doneLetters;
+        var isDone = letter ? doneList.indexOf(letter) !== -1 : false;
+        var pct = Math.round((doneList.length / 26) * 100);
+
+        var gridHtml = ALPHABET.map(function (l) {
+          var lDone = doneList.indexOf(l) !== -1;
+          var active = l === letter;
+          var cls = 'bg-white dark:bg-slate-900 border-stone-200 dark:border-slate-700 text-slate-700 dark:text-slate-200';
+          if (lDone && active) cls = 'bg-sage-600 border-sage-600 text-white ring-2 ring-coral-400';
+          else if (lDone) cls = 'bg-sage-50 dark:bg-emerald-950/60 border-sage-200 dark:border-emerald-700 text-sage-600 dark:text-emerald-300';
+          else if (active) cls = 'bg-coral-500 border-coral-500 text-white';
+          return '<button type="button" data-abc-letter="' + l + '" class="relative aspect-square rounded-xl border text-xs font-black flex items-center justify-center ' + cls + '">' + l + (lDone ? '<span class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-sage-500 text-white text-[9px] flex items-center justify-center">✓</span>' : '') + '</button>';
+        }).join('');
+
+        var detailHtml = '';
+        if (letter) {
+          var base = DEFAULT_ABC_IDEAS[letter] || [];
+          var custom = state.abcDates.customIdeas[letter] || [];
+          var ideasHtml = base.map(function (i) {
+            return '<div class="bg-cream dark:bg-slate-800/70 rounded-2xl px-3.5 py-2.5 text-xs font-medium text-slate-700 dark:text-slate-200">💕 ' + escapeHtml(i) + '</div>';
+          }).join('') + custom.map(function (i, idx) {
+            return '<div class="flex items-center justify-between gap-2 bg-coral-50 dark:bg-coral-950/30 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-slate-800 dark:text-white"><span>✨ ' + escapeHtml(i) + '</span><button type="button" data-action="delete-abc-idea" data-letter="' + letter + '" data-idx="' + idx + '" class="text-slate-400 hover:text-rose-500">✕</button></div>';
+          }).join('');
+
+          detailHtml = '<div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-stone-200/80 dark:border-slate-800 space-y-3">' +
+            '<div class="flex items-center justify-between gap-2 flex-wrap">' +
+              '<div class="flex items-center gap-2.5">' +
+                '<div class="w-10 h-10 rounded-2xl ' + (isDone ? 'bg-sage-500' : 'bg-gradient-to-br from-coral-500 to-rose-500') + ' text-white font-black text-lg flex items-center justify-center">' + letter + '</div>' +
+                '<h4 class="text-sm font-black text-slate-800 dark:text-white">Ideen für „' + letter + '“</h4>' +
+              '</div>' +
+              '<button type="button" id="btn-abc-toggle-done" class="px-3 py-2 rounded-2xl text-xs font-extrabold ' + (isDone ? 'bg-sage-50 dark:bg-emerald-950/60 text-sage-600 dark:text-emerald-300 border border-sage-200 dark:border-emerald-700' : 'bg-sage-500 text-white') + '">' + (isDone ? '✓ Erledigt' : 'Als erledigt markieren') + '</button>' +
+            '</div>' +
+            '<div class="space-y-2">' + ideasHtml + '</div>' +
+            '<form id="form-abc-idea" class="flex gap-2">' +
+              '<input id="input-abc-idea" type="text" required placeholder="Eigene Idee für „' + letter + '“..." class="flex-1 min-w-0 px-3 py-2 rounded-2xl bg-cream dark:bg-slate-800 border border-stone-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white" />' +
+              '<button type="submit" class="px-3 py-2 rounded-2xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold">+ Idee</button>' +
+            '</form>' +
+          '</div>';
+        }
+
+        return '<div class="space-y-4">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<div><h3 class="text-lg font-black text-slate-800 dark:text-white">ABC-Date</h3><p class="text-xs text-slate-500 dark:text-slate-400">Beide erhalten +30 XP &amp; +10 JC</p></div>' +
+            '<label class="flex items-center gap-1.5 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-full border border-stone-200 dark:border-slate-700 cursor-pointer">' +
+              '<input id="chk-abc-open" type="checkbox" ' + (state.abcDates.onlyOpen ? 'checked' : '') + ' class="accent-sage-500" />' +
+              '<span class="text-[11px] font-bold text-slate-600 dark:text-slate-300">Nur offene</span>' +
+            '</label>' +
+          '</div>' +
+          '<div class="bg-gradient-to-br from-coral-50 via-white to-rose-50 dark:from-slate-900 dark:via-slate-900 dark:to-rose-950/30 rounded-3xl p-5 border border-coral-100 dark:border-slate-800 text-center space-y-3">' +
+            '<div class="mx-auto w-20 h-20 rounded-3xl bg-white dark:bg-slate-800 border-2 border-coral-100 dark:border-slate-700 flex items-center justify-center"><span id="abc-display-letter" class="text-4xl font-black text-coral-500">' + (letter || '?') + '</span></div>' +
+            '<button type="button" id="btn-abc-roll" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-coral-500 to-rose-500 text-white font-extrabold text-sm shadow-md">🎲 Buchstabe ziehen</button>' +
+          '</div>' +
+          detailHtml +
+          '<div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-stone-200/80 dark:border-slate-800 space-y-3">' +
+            '<div class="flex justify-between text-xs font-bold"><span class="text-slate-800 dark:text-white">A–Z Übersicht</span><span class="text-sage-600 dark:text-emerald-400">' + doneList.length + ' / 26 (' + pct + '%)</span></div>' +
+            '<div class="h-2 w-full bg-stone-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-sage-500 rounded-full bar-fill" style="width:' + pct + '%"></div></div>' +
+            '<div class="grid grid-cols-7 gap-1.5">' + gridHtml + '</div>' +
+          '</div>' +
+        '</div>';
+      }
+
+      // =========================================================
+      // TAB 3: SHOP (ALLE 22+ BELOHNUNGEN BEARBEITBAR & LÖSCHBAR)
+      // =========================================================
+      function renderShopTab() {
+        var p = state.players[state.activePlayer];
+        var rewardsHtml = state.rewards.map(function (r) {
+          var canAfford = p.jabbelCredits >= r.cost;
+          return '<div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-stone-200/80 dark:border-slate-800 space-y-2.5 shadow-xs">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div class="flex items-start gap-2.5 min-w-0">' +
+                '<div class="w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-950/50 flex items-center justify-center text-xl shrink-0">' + escapeHtml(r.icon) + '</div>' +
+                '<div class="min-w-0">' +
+                  '<h4 class="text-xs font-bold text-slate-800 dark:text-white">' + escapeHtml(r.title) + '</h4>' +
+                  '<span class="inline-block mt-0.5 px-2 py-0.5 rounded-full text-[9px] font-bold bg-stone-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">' + escapeHtml(r.category || 'Zeit zu zweit') + '</span>' +
+                  '<p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">' + escapeHtml(r.desc) + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1 shrink-0">' +
+                '<button type="button" data-action="edit-reward" data-id="' + escapeHtml(r.id) + '" class="p-1.5 rounded-xl bg-stone-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 text-xs" title="Bearbeiten">✏️</button>' +
+                '<button type="button" data-action="ask-delete-reward" data-id="' + escapeHtml(r.id) + '" class="p-1.5 rounded-xl bg-stone-50 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-rose-500 text-xs" title="Löschen">🗑️</button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center justify-between pt-2 border-t border-stone-100 dark:border-slate-800">' +
+              '<span class="inline-flex items-center gap-1 text-[11px] font-black text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/50 px-2 py-0.5 rounded-full border border-amber-200/80 dark:border-amber-800/60">' + renderJabbelCoin('w-3.5 h-3.5') + r.cost + ' JC</span>' +
+              '<button type="button" data-action="buy-reward" data-id="' + escapeHtml(r.id) + '" class="px-3 py-1.5 rounded-xl text-[11px] font-extrabold ' + (canAfford ? 'bg-rose-500 hover:bg-rose-600 text-white' : 'bg-stone-100 dark:bg-slate-800 text-slate-400') + '">' + (canAfford ? 'Einlösen' : 'Noch ' + (r.cost - p.jabbelCredits) + ' JC') + '</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        var vouchersHtml = state.vouchers.length === 0
+          ? '<p class="text-xs text-slate-400 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-dashed border-stone-200 dark:border-slate-700 text-center">Noch keine Gutscheine gekauft.</p>'
+          : state.vouchers.map(function (v) {
+              return '<div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-stone-200/80 dark:border-slate-800 flex items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-2 min-w-0"><span class="text-xl">' + escapeHtml(v.icon) + '</span><div class="min-w-0"><div class="text-xs font-bold ' + (v.used ? 'line-through text-slate-400' : 'text-slate-800 dark:text-white') + '">' + escapeHtml(v.title) + '</div><div class="text-[10px] text-slate-500 dark:text-slate-400">' + escapeHtml(state.players[v.owner].name) + ' · ' + escapeHtml(v.date) + '</div></div></div>' +
+                '<button type="button" data-action="toggle-voucher" data-id="' + escapeHtml(v.id) + '" class="px-2.5 py-1.5 rounded-xl text-[10px] font-bold ' + (v.used ? 'bg-stone-100 dark:bg-slate-800 text-slate-500' : 'bg-sage-500 text-white') + '">' + (v.used ? 'Eingelöst ✓' : 'Einlösen') + '</button>' +
+              '</div>';
+            }).join('');
+
+        return '<div class="space-y-4">' +
+          '<div class="flex items-center justify-between gap-2">' +
+            '<div><h3 class="text-lg font-black text-slate-800 dark:text-white">Shop</h3><p class="text-xs text-slate-500 dark:text-slate-400">' + state.rewards.length + ' Belohnungen</p></div>' +
+            '<button type="button" id="btn-open-new-reward" class="px-3.5 py-2 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white text-xs font-extrabold">+ Neue Belohnung</button>' +
+          '</div>' +
+          '<div class="space-y-2.5">' + rewardsHtml + '</div>' +
+          '<div class="space-y-2 pt-2"><h4 class="text-sm font-black text-slate-800 dark:text-white">Meine Gutscheine (' + state.vouchers.length + ')</h4>' + vouchersHtml + '</div>' +
+        '</div>';
+      }
+
+      // =========================================================
+      // TAB 4: ERFOLGE (23)
+      // =========================================================
+      function renderAchievementsTab() {
+        var p = state.players[state.activePlayer];
+        var unlockedCount = 0;
+        var html = ACHIEVEMENTS_DEF.map(function (ach) {
+          var key = ach.type === 'team' ? 'team_' + ach.id : p.id + '_' + ach.id;
+          var unlocked = state.unlockedAchievements.indexOf(key) !== -1;
+          if (unlocked) unlockedCount++;
+          var cur = Math.min(ach.val(state, p), ach.goal);
+          var pct = Math.min(100, Math.round((cur / ach.goal) * 100));
+          return '<div class="rounded-2xl p-3 border ' + (unlocked ? 'bg-white dark:bg-slate-900 border-amber-300 dark:border-amber-600' : 'bg-stone-100/70 dark:bg-slate-900/50 border-stone-200/80 dark:border-slate-800 opacity-85') + '">' +
+            '<div class="flex items-start gap-2.5">' +
+              '<div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 ' + (unlocked ? 'bg-amber-100 dark:bg-amber-950/70' : 'bg-stone-200/80 dark:bg-slate-800 grayscale') + '">' + ach.icon + '</div>' +
+              '<div class="flex-1 min-w-0">' +
+                '<div class="flex justify-between gap-2"><h4 class="text-xs font-black text-slate-800 dark:text-white truncate">' + escapeHtml(ach.title) + '</h4><span class="text-[10px] font-bold text-slate-500">' + pct + '%</span></div>' +
+                '<p class="text-[11px] text-slate-500 dark:text-slate-400">' + escapeHtml(ach.desc) + (ach.type === 'team' ? ' (Team)' : '') + '</p>' +
+                '<div class="h-1.5 w-full bg-white dark:bg-slate-800 rounded-full overflow-hidden mt-1.5"><div class="h-full ' + (unlocked ? 'bg-amber-500' : 'bg-slate-400') + ' rounded-full bar-fill" style="width:' + pct + '%"></div></div>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+        return '<div class="space-y-3"><div><h3 class="text-lg font-black text-slate-800 dark:text-white">Erfolge (' + escapeHtml(p.name) + ')</h3><p class="text-xs text-slate-500 dark:text-slate-400">' + unlockedCount + ' / ' + ACHIEVEMENTS_DEF.length + ' freigeschaltet</p></div><div class="space-y-2">' + html + '</div></div>';
+      }
+
+      // =========================================================
+      // TAB 5: STATISTIK (EXKLUSIV LEVEL & XP-BALKEN)
+      // =========================================================
+      function renderStatsTab() {
+        var j = state.players.jan;
+        var s = state.players.sabine;
+        function lvlCard(pl, bg, bar, badge) {
+          var lvl = getLevel(pl.xp);
+          var prog = getLevelProgress(pl.xp);
+          var pct = Math.round((prog / XP_PER_LEVEL) * 100);
+          return '<div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-stone-200/80 dark:border-slate-800 space-y-2.5">' +
+            '<div class="flex items-center justify-between">' +
+              '<div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl ' + bg + ' text-white font-black flex items-center justify-center">' + escapeHtml(pl.name.charAt(0)) + '</div><div><div class="text-sm font-black text-slate-800 dark:text-white">' + escapeHtml(pl.name) + '</div><div class="text-[10px] font-bold text-slate-500 dark:text-slate-400">' + escapeHtml(getLevelTitle(lvl)) + '</div></div></div>' +
+              '<span class="px-2.5 py-1 rounded-full text-xs font-black ' + badge + '">Level ' + lvl + '</span>' +
+            '</div>' +
+            '<div><div class="flex justify-between text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1"><span>' + pl.xp + ' Gesamt-XP</span><span>' + prog + ' / ' + XP_PER_LEVEL + ' XP</span></div><div class="h-2.5 w-full bg-stone-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full ' + bar + ' rounded-full bar-fill" style="width:' + pct + '%"></div></div></div>' +
+          '</div>';
+        }
+        function row(label, jv, sv) {
+          return '<div class="grid grid-cols-3 py-2.5 border-b border-stone-100 dark:border-slate-800 last:border-0 text-xs text-center"><span class="font-bold text-jan-600 dark:text-blue-400">' + jv + '</span><span class="font-semibold text-slate-500 dark:text-slate-400 text-[11px]">' + escapeHtml(label) + '</span><span class="font-bold text-rose-600 dark:text-rose-400">' + sv + '</span></div>';
+        }
+        return '<div class="space-y-4">' +
+          '<div><h3 class="text-lg font-black text-slate-800 dark:text-white">Statistik &amp; Level</h3><p class="text-xs text-slate-500 dark:text-slate-400">' + escapeHtml(state.currentWeek.label) + '</p></div>' +
+          '<div class="space-y-2.5">' +
+            lvlCard(j, 'bg-jan-500', 'bg-jan-500', 'bg-jan-50 dark:bg-blue-950/60 text-jan-600 dark:text-blue-300') +
+            lvlCard(s, 'bg-rose-500', 'bg-rose-500', 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-300') +
+          '</div>' +
+          '<div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-stone-200/80 dark:border-slate-800">' +
+            '<div class="grid grid-cols-3 pb-2 border-b border-stone-200 dark:border-slate-800 text-center text-xs font-black"><span class="text-jan-600 dark:text-blue-400">Jan</span><span class="text-slate-400 font-bold">Vergleich</span><span class="text-rose-600 dark:text-rose-400">Sabine</span></div>' +
+            row('Erledigte Aufgaben', j.tasksDone, s.tasksDone) +
+            row('Gesammelte XP', j.xp, s.xp) +
+            row('Aktuelle JC', j.jabbelCredits + ' JC', s.jabbelCredits + ' JC') +
+            row('Ausgegebene JC', (j.totalSpentJc || 0) + ' JC', (s.totalSpentJc || 0) + ' JC') +
+            row('ABC-Dates (Team)', state.abcDates.doneLetters.length + '/26', state.abcDates.doneLetters.length + '/26') +
+          '</div>' +
+        '</div>';
+      }
+
+      function render() {
+        applyTheme();
+        renderHeaderAndNav();
+        var view = document.getElementById('tab-view');
+        if (state.activeTab === 'tasks') view.innerHTML = renderTasksTab();
+        else if (state.activeTab === 'abc') view.innerHTML = renderAbcTab();
+        else if (state.activeTab === 'shop') view.innerHTML = renderShopTab();
+        else if (state.activeTab === 'achievements') view.innerHTML = renderAchievementsTab();
+        else view.innerHTML = renderStatsTab();
+      }
+
+      // =========================================================
+      // ABC-DATE ROLL
+      // =========================================================
+      function startAbcRoll() {
+        if (abcRolling) return;
+        var pool = state.abcDates.onlyOpen
+          ? ALPHABET.filter(function (l) { return state.abcDates.doneLetters.indexOf(l) === -1; })
+          : ALPHABET.slice();
+        if (pool.length === 0) {
+          showToast('Alle 26 Buchstaben sind erledigt!', 'gold');
+          return;
+        }
+        abcRolling = true;
+        var disp = document.getElementById('abc-display-letter');
+        if (disp) disp.classList.add('slot-rolling');
+        var ticks = 0;
+        var timer = setInterval(function () {
+          if (disp) disp.textContent = ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+          ticks++;
+          if (ticks >= 16) {
+            clearInterval(timer);
+            state.abcDates.currentLetter = pool[Math.floor(Math.random() * pool.length)];
+            abcRolling = false;
+            saveState();
+            launchConfetti();
+            showToast('Buchstabe gezogen: ' + state.abcDates.currentLetter, 'coral');
+            render();
+          }
+        }, 65);
+      }
+
+      // =========================================================
+      // JSON-BACKUP EXPORT & IMPORT
+      // =========================================================
+      function exportBackupJson() {
+        try {
+          var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'jabine-backup.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+          showToast('Backup heruntergeladen (jabine-backup.json)', 'sage');
+        } catch (e) {
+          showToast('Export fehlgeschlagen.', 'coral');
+        }
+      }
+
+      function importBackupJson(file) {
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            var parsed = JSON.parse(ev.target.result);
+            if (!parsed || !parsed.players || !Array.isArray(parsed.tasks)) {
+              showToast('Ungültige Backup-Datei.', 'coral');
+              return;
+            }
+            var def = createDefaultState();
+            state = Object.assign({}, def, parsed);
+            state.settings = Object.assign({}, def.settings, parsed.settings || {});
+            saveState();
+            render();
+            closeModal('modal-settings');
+            showToast('Backup erfolgreich importiert!', 'sage');
+          } catch (e) {
+            showToast('Datei konnte nicht gelesen werden.', 'coral');
+          }
+        };
+        reader.readAsText(file);
+      }
+
+      // =========================================================
+      // EVENT-LISTENER
+      // =========================================================
+      function bindEvents() {
+        document.querySelectorAll('.player-switch-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activePlayer = btn.getAttribute('data-player');
+            saveState();
+            render();
+          });
+        });
+
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeTab = btn.getAttribute('data-tab');
+            saveState();
+            render();
+          });
+        });
+
+        document.querySelectorAll('[data-close-modal]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            closeModal(btn.getAttribute('data-close-modal'));
+          });
+        });
+
+        document.getElementById('btn-open-wallet').addEventListener('click', function () {
+          renderWalletModal();
+          openModal('modal-wallet');
+        });
+
+        document.getElementById('btn-open-settings').addEventListener('click', function () {
+          document.getElementById('toggle-dark-mode').checked = Boolean(state.settings.darkMode);
+          document.getElementById('toggle-auto-week').checked = state.settings.autoWeekSwitch !== false;
+          document.getElementById('toggle-confetti').checked = state.settings.confetti !== false;
+          document.getElementById('settings-room-code').textContent = state.householdCode || 'JABINE-HOME';
+          openModal('modal-settings');
+        });
+
+        document.getElementById('toggle-dark-mode').addEventListener('change', function (e) {
+          state.settings.darkMode = e.target.checked;
+          applyTheme();
+          saveState();
+        });
+
+        document.getElementById('toggle-auto-week').addEventListener('change', function (e) {
+          state.settings.autoWeekSwitch = e.target.checked;
+          saveState();
+          checkAutoWeekRollover();
+          render();
+        });
+
+        document.getElementById('toggle-confetti').addEventListener('change', function (e) {
+          state.settings.confetti = e.target.checked;
+          saveState();
+        });
+
+        document.getElementById('btn-settings-new-week').addEventListener('click', function () {
+          closeModal('modal-settings');
+          openModal('modal-new-week');
+        });
+
+        document.getElementById('btn-confirm-new-week').addEventListener('click', function () {
+          performWeekRollover(null, false);
+        });
+
+        document.getElementById('btn-export-json').addEventListener('click', exportBackupJson);
+        document.getElementById('btn-import-json').addEventListener('click', function () {
+          var fi = document.getElementById('input-import-file');
+          fi.value = '';
+          fi.click();
+        });
+        document.getElementById('input-import-file').addEventListener('change', function (e) {
+          if (e.target.files && e.target.files[0]) importBackupJson(e.target.files[0]);
+        });
+
+        document.getElementById('btn-settings-reset').addEventListener('click', function () {
+          closeModal('modal-settings');
+          openModal('modal-reset');
+        });
+
+        document.getElementById('btn-confirm-reset').addEventListener('click', function () {
+          var dark = state.settings.darkMode;
+          state = createDefaultState();
+          state.settings.darkMode = dark;
+          saveState();
+          closeModal('modal-reset');
+          render();
+          showToast('Alle Daten zurückgesetzt.', 'sage');
+        });
+
+        document.getElementById('wallet-filters').addEventListener('click', function (e) {
+          var btn = e.target.closest('.wallet-filter-btn');
+          if (!btn) return;
+          state.walletFilter = btn.getAttribute('data-wallet-filter');
+          renderWalletModal();
+        });
+
+        document.getElementById('btn-confirm-delete-exec').addEventListener('click', function () {
+          if (!pendingDelete) return;
+          if (pendingDelete.type === 'task') {
+            state.tasks = state.tasks.filter(function (t) { return t.id !== pendingDelete.id; });
+            showToast('Aufgabe gelöscht.');
+          } else if (pendingDelete.type === 'reward') {
+            state.rewards = state.rewards.filter(function (r) { return r.id !== pendingDelete.id; });
+            showToast('Belohnung gelöscht.');
+          }
+          pendingDelete = null;
+          closeModal('modal-confirm-delete');
+          saveState();
+          render();
+        });
+
+        document.getElementById('form-task').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var editId = document.getElementById('task-edit-id').value;
+          var title = document.getElementById('task-title').value.trim();
+          var category = document.getElementById('task-category').value;
+          var pinnedFor = document.getElementById('task-pinned-for').value;
+          var jc = parseInt(document.getElementById('task-jc').value, 10) || 15;
+          var xp = parseInt(document.getElementById('task-xp').value, 10) || 20;
+          if (!title) return;
+          if (editId) {
+            var t = state.tasks.find(function (item) { return item.id === editId; });
+            if (t) {
+              t.title = title;
+              t.category = category;
+              t.pinnedFor = pinnedFor;
+              t.jc = jc;
+              t.xp = xp;
+              showToast('Aufgabe gespeichert!', 'sage');
+            }
+          } else {
+            state.tasks.unshift({ id: 't_' + Date.now(), title: title, category: category, jc: jc, xp: xp, pinnedFor: pinnedFor, overdue: false, done: false, doneBy: null });
+            state.players[state.activePlayer].tasksCreated += 1;
+            checkAchievements();
+            showToast('Neue Aufgabe erstellt!', 'coral');
+          }
+          closeModal('modal-task');
+          saveState();
+          render();
+        });
+
+        document.getElementById('form-reward').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var editId = document.getElementById('reward-edit-id').value;
+          var title = document.getElementById('reward-title').value.trim();
+          var category = document.getElementById('reward-category').value;
+          var desc = document.getElementById('reward-desc').value.trim() || 'Liebe kleine Belohnung';
+          var cost = parseInt(document.getElementById('reward-cost').value, 10) || 120;
+          var icon = document.getElementById('reward-icon').value.trim() || '🎁';
+          if (!title) return;
+          if (editId) {
+            var r = state.rewards.find(function (item) { return item.id === editId; });
+            if (r) {
+              r.title = title;
+              r.category = category;
+              r.desc = desc;
+              r.cost = cost;
+              r.icon = icon;
+              showToast('Belohnung gespeichert!', 'sage');
+            }
+          } else {
+            state.rewards.push({ id: 'r_' + Date.now(), title: title, category: category, desc: desc, cost: cost, icon: icon });
+            showToast('Neue Belohnung hinzugefügt!', 'coral');
+          }
+          closeModal('modal-reward');
+          saveState();
+          render();
+        });
+
+        var view = document.getElementById('tab-view');
+        view.addEventListener('click', function (e) {
+          var btn = e.target.closest('button');
+          if (!btn) return;
+
+          if (btn.id === 'btn-link-new-week') { openModal('modal-new-week'); return; }
+          if (btn.id === 'btn-open-new-task') {
+            document.getElementById('modal-task-title').textContent = 'Neue Aufgabe';
+            document.getElementById('task-edit-id').value = '';
+            document.getElementById('form-task').reset();
+            document.getElementById('task-jc').value = 20;
+            document.getElementById('task-xp').value = 25;
+            openModal('modal-task');
+            return;
+          }
+          if (btn.id === 'btn-open-new-reward') {
+            document.getElementById('modal-reward-title').textContent = 'Neue Belohnung';
+            document.getElementById('reward-edit-id').value = '';
+            document.getElementById('form-reward').reset();
+            document.getElementById('reward-cost').value = 120;
+            document.getElementById('reward-icon').value = '🎁';
+            openModal('modal-reward');
+            return;
+          }
+          if (btn.hasAttribute('data-assign-filter')) {
+            state.assignFilter = btn.getAttribute('data-assign-filter');
+            render();
+            return;
+          }
+          if (btn.hasAttribute('data-task-filter')) {
+            state.taskFilter = btn.getAttribute('data-task-filter');
+            render();
+            return;
+          }
+          if (btn.id === 'btn-abc-roll') { startAbcRoll(); return; }
+          if (btn.hasAttribute('data-abc-letter') && !abcRolling) {
+            state.abcDates.currentLetter = btn.getAttribute('data-abc-letter');
+            saveState();
+            render();
+            return;
+          }
+          if (btn.id === 'btn-abc-toggle-done') {
+            var letter = state.abcDates.currentLetter;
+            if (!letter) return;
+            var idx = state.abcDates.doneLetters.indexOf(letter);
+            if (idx === -1) {
+              state.abcDates.doneLetters.push(letter);
+              state.players.jan.xp += 30;
+              state.players.jan.jabbelCredits += 10;
+              state.players.jan.totalEarnedJc += 10;
+              addTransaction('jan', 10, 'ABC-Date: ' + letter, 'ABC-Date', '🎲');
+              state.players.sabine.xp += 30;
+              state.players.sabine.jabbelCredits += 10;
+              state.players.sabine.totalEarnedJc += 10;
+              addTransaction('sabine', 10, 'ABC-Date: ' + letter, 'ABC-Date', '🎲');
+              launchConfetti();
+              checkAchievements();
+              showToast('ABC-Date ' + letter + ' erledigt! Beide +30 XP & +10 JC', 'gold');
+            } else {
+              state.abcDates.doneLetters.splice(idx, 1);
+            }
+            saveState();
+            render();
+            return;
+          }
+
+          var action = btn.getAttribute('data-action');
+          var id = btn.getAttribute('data-id');
+
+          if (action === 'pin-for') {
+            var pt = state.tasks.find(function (x) { return x.id === id; });
+            if (!pt) return;
+            var who = btn.getAttribute('data-target');
+            if (pt.pinnedFor === who) { pt.pinnedFor = 'none'; pt.overdue = false; }
+            else pt.pinnedFor = who;
+            saveState();
+            render();
+            return;
+          }
+          if (action === 'complete-task') {
+            var t = state.tasks.find(function (x) { return x.id === id; });
+            if (!t || t.done) return;
+            var p = state.players[state.activePlayer];
+            var oldLvl = getLevel(p.xp);
+            t.done = true;
+            t.doneBy = p.id;
+            var wasOverdue = Boolean(t.overdue);
+            t.overdue = false;
+            p.xp += t.xp;
+            p.jabbelCredits += t.jc;
+            p.totalEarnedJc += t.jc;
+            p.tasksDone += 1;
+            p.tasksDoneThisWeek = (p.tasksDoneThisWeek || 0) + 1;
+            if (t.pinnedFor && t.pinnedFor !== 'none') p.pinnedDone = (p.pinnedDone || 0) + 1;
+            if (wasOverdue) p.overdueRescued = (p.overdueRescued || 0) + 1;
+            if (!p.catDone) p.catDone = {};
+            p.catDone[t.category] = (p.catDone[t.category] || 0) + 1;
+            var cat = CATEGORIES[t.category] || CATEGORIES.wohnung;
+            addTransaction(p.id, t.jc, t.title, cat.label, cat.emoji);
+            launchConfetti();
+            showToast(getLevel(p.xp) > oldLvl ? '🎉 Level Up! +' + t.jc + ' JC' : '+' + t.jc + ' JC für ' + p.name, 'sage');
+            checkAchievements();
+            saveState();
+            render();
+            return;
+          }
+          if (action === 'reopen-task') {
+            var rt = state.tasks.find(function (x) { return x.id === id; });
+            if (rt) { rt.done = false; rt.doneBy = null; saveState(); render(); }
+            return;
+          }
+          if (action === 'edit-task') {
+            var et = state.tasks.find(function (x) { return x.id === id; });
+            if (!et) return;
+            document.getElementById('modal-task-title').textContent = 'Aufgabe bearbeiten';
+            document.getElementById('task-edit-id').value = et.id;
+            document.getElementById('task-title').value = et.title;
+            document.getElementById('task-category').value = et.category;
+            document.getElementById('task-pinned-for').value = et.pinnedFor || 'none';
+            document.getElementById('task-jc').value = et.jc;
+            document.getElementById('task-xp').value = et.xp;
+            openModal('modal-task');
+            return;
+          }
+          if (action === 'ask-delete-task') {
+            var dt = state.tasks.find(function (x) { return x.id === id; });
+            if (!dt) return;
+            pendingDelete = { type: 'task', id: dt.id };
+            document.getElementById('confirm-delete-title').textContent = 'Aufgabe löschen?';
+            document.getElementById('confirm-delete-desc').textContent = '„' + dt.title + '“ wird dauerhaft entfernt.';
+            openModal('modal-confirm-delete');
+            return;
+          }
+          if (action === 'edit-reward') {
+            var er = state.rewards.find(function (x) { return x.id === id; });
+            if (!er) return;
+            document.getElementById('modal-reward-title').textContent = 'Belohnung bearbeiten';
+            document.getElementById('reward-edit-id').value = er.id;
+            document.getElementById('reward-title').value = er.title;
+            document.getElementById('reward-category').value = er.category || 'Zeit zu zweit';
+            document.getElementById('reward-desc').value = er.desc || '';
+            document.getElementById('reward-cost').value = er.cost;
+            document.getElementById('reward-icon').value = er.icon || '🎁';
+            openModal('modal-reward');
+            return;
+          }
+          if (action === 'ask-delete-reward') {
+            var dr = state.rewards.find(function (x) { return x.id === id; });
+            if (!dr) return;
+            pendingDelete = { type: 'reward', id: dr.id };
+            document.getElementById('confirm-delete-title').textContent = 'Belohnung löschen?';
+            document.getElementById('confirm-delete-desc').textContent = '„' + dr.title + '“ wird aus dem Shop entfernt.';
+            openModal('modal-confirm-delete');
+            return;
+          }
+          if (action === 'buy-reward') {
+            var rw = state.rewards.find(function (x) { return x.id === id; });
+            var bp = state.players[state.activePlayer];
+            if (!rw) return;
+            if (bp.jabbelCredits < rw.cost) {
+              showToast('Es fehlen noch ' + (rw.cost - bp.jabbelCredits) + ' JC.');
+              return;
+            }
+            bp.jabbelCredits -= rw.cost;
+            bp.totalSpentJc = (bp.totalSpentJc || 0) + rw.cost;
+            bp.rewardsRedeemed += 1;
+            if (rw.cost >= 400) bp.bigRewardRedeemed = (bp.bigRewardRedeemed || 0) + 1;
+            addTransaction(bp.id, -rw.cost, rw.title, 'Shop-Einlösung', rw.icon);
+            state.vouchers.unshift({ id: 'v_' + Date.now(), title: rw.title, icon: rw.icon, owner: bp.id, used: false, date: new Date().toLocaleDateString('de-DE') });
+            launchConfetti();
+            checkAchievements();
+            showToast('Gutschein „' + rw.title + '“ gekauft!', 'coral');
+            saveState();
+            render();
+            return;
+          }
+          if (action === 'toggle-voucher') {
+            var v = state.vouchers.find(function (x) { return x.id === id; });
+            if (v) { v.used = !v.used; saveState(); render(); }
+            return;
+          }
+          if (action === 'delete-abc-idea') {
+            var l = btn.getAttribute('data-letter');
+            var i = parseInt(btn.getAttribute('data-idx'), 10);
+            if (state.abcDates.customIdeas[l]) {
+              state.abcDates.customIdeas[l].splice(i, 1);
+              saveState();
+              render();
+            }
+          }
+        });
+
+        view.addEventListener('input', function (e) {
+          if (e.target.id === 'input-task-search') {
+            state.taskSearch = e.target.value;
+            var el = document.getElementById('task-list');
+            if (el) el.innerHTML = buildTaskListHtml();
+          }
+        });
+
+        view.addEventListener('change', function (e) {
+          if (e.target.id === 'chk-abc-open') {
+            state.abcDates.onlyOpen = e.target.checked;
+            saveState();
+          }
+        });
+
+        view.addEventListener('submit', function (e) {
+          if (e.target.id === 'form-abc-idea') {
+            e.preventDefault();
+            var l = state.abcDates.currentLetter;
+            var inp = document.getElementById('input-abc-idea');
+            if (!l || !inp || !inp.value.trim()) return;
+            if (!state.abcDates.customIdeas[l]) state.abcDates.customIdeas[l] = [];
+            state.abcDates.customIdeas[l].push(inp.value.trim());
+            saveState();
+            render();
+            showToast('Eigene Idee gespeichert!', 'sage');
+          }
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        checkAutoWeekRollover();
+        bindEvents();
+        render();
+      });
+    })();
+  </script>
+</body>
+</html>
